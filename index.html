@@ -6,6 +6,7 @@
   <title>Penomoran Online Bappeda Litbang</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="icon" type="image/webp" href="https://uwato.github.io/onitu/onitu-kumbang.webp">
+  <link rel="preload" as="image" href="https://uwato.github.io/onitu/Lambang_Kabupaten_Kolaka_Timur.png">
   <style>
     :root {
       --primary: #1d4ed8;
@@ -659,6 +660,7 @@
         min-width: 540px !important;
       }
     }
+
     /* Indikator Status Supabase */
     .sb-status {
       display: inline-flex;
@@ -677,7 +679,7 @@
       width: 8px;
       height: 8px;
       border-radius: 50%;
-      background: #eab308; /* Kuning default */
+      background: #eab308;
     }
     .sb-status.connected {
       background: #dcfce7;
@@ -698,7 +700,7 @@
   <header>
     <div class="brand">
       <div class="brand-icon" style="background:transparent; border:none; padding:0; width:44px; height:44px; flex-shrink:0;">
-        <img src="https://uwato.github.io/onitu/Lambang_Kabupaten_Kolaka_Timur.png" alt="Logo Kolaka Timur" style="width:44px; height:44px; object-fit:contain; display:block;">
+        <img src="https://uwato.github.io/onitu/Lambang_Kabupaten_Kolaka_Timur.png" alt="Logo Kolaka Timur" fetchpriority="high" decoding="sync" width="44" height="44" style="width:44px; height:44px; object-fit:contain; display:block;">
       </div>
       <div>
         <h1>PEMERINTAH KABUPATEN KOLAKA TIMUR</h1>
@@ -1100,6 +1102,11 @@
     </div>
   </div>
 
+<script>
+  const SUPABASE_URL = "https://tamsqfagwgvfvsowqzco.supabase.co";
+  const SUPABASE_ANON_KEY = "sb_publishable_Jb3ai20xwbIHrn26TvVT1w_MhO6Ekr5";
+  const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
   function setStatusSupabase(state, text) {
     const el = document.getElementById('sb-status');
     const txt = document.getElementById('sb-status-text');
@@ -1107,10 +1114,6 @@
     el.className = 'sb-status ' + state;
     txt.textContent = text;
   }
-<script>
-  const SUPABASE_URL = "https://tamsqfagwgvfvsowqzco.supabase.co";
-  const SUPABASE_ANON_KEY = "sb_publishable_Jb3ai20xwbIHrn26TvVT1w_MhO6Ekr5";
-  const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
   const now = new Date();
   const TAHUN = now.getFullYear();
@@ -1771,7 +1774,6 @@ Bappeda Litbang Kab. Kolaka Timur
   hitungLamaPerjalanan();
   muatDataCloud();
   mulaiRealtimePopado();
-</script>
 </script>
 </body>
 </html>
