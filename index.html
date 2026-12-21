@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Penomoran Online Bappeda Litbang</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="icon" type="image/webp" href="https://uwato.github.io/onitu/onitu-kumbang.webp">
   <style>
     :root {
@@ -1062,6 +1063,38 @@
   </div>
 
 <script>
+  const SUPABASE_URL = "https://tamsqfagwgvfvsowqzco.supabase.co";
+  const SUPABASE_ANON_KEY = "sb_publishable_Jb3ai20xwbIHrn26TvVT1w_MhO6Ekr5";
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+async function muatDataCloud() {
+  const [sm, sk, spt, spd] = await Promise.all([
+    sb.from('popado_surat_masuk').select('*').order('agenda', { ascending: true }),
+    sb.from('popado_surat_keluar').select('*').order('urut', { ascending: true }),
+    sb.from('popado_spt').select('*').order('urut', { ascending: true }),
+    sb.from('popado_spd').select('*').order('urut', { ascending: true })
+  ]);
+
+  if (!sm.error && sm.data) dataMasuk = sm.data.map(r => ({
+    agenda: r.agenda, tglTerima: r.tgl_terima, tglSurat: r.tgl_surat,
+    nomor: r.nomor, perihal: r.perihal, asal: r.asal, sifat: r.sifat,
+    diteruskan: r.diteruskan, tglTeruskan: r.tgl_teruskan, catatan: r.catatan
+  }));
+  if (!sk.error && sk.data) dataKeluar = sk.data.map(r => ({
+    urut: r.urut, kode: r.kode, tgl: r.tgl, perihal: r.perihal, nomorSurat: r.nomor_surat
+  }));
+  if (!spt.error && spt.data) dataSPT = spt.data.map(r => ({
+    urut: r.urut, nomorSPT: r.nomor_spt, tgl: r.tgl, pegawai: r.pegawai || [],
+    lama: r.lama, tujuan: r.tujuan, maksud: r.maksud
+  }));
+  if (!spd.error && spd.data) dataSPD = spd.data.map(r => ({
+    urut: r.urut, nomorSPD: r.nomor_spd, nama: r.nama, tgl: r.tgl,
+    lama: r.lama, tujuan: r.tujuan, maksud: r.maksud
+  }));
+
+  renderMasuk(); renderKeluar(); renderSPT(); renderSPD();
+}
+muatDataCloud();
   const now = new Date();
   const TAHUN = now.getFullYear();
   const today = now.toISOString().split('T')[0];
