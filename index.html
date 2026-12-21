@@ -489,6 +489,174 @@
       .tabs { width: 100% !important; justify-content: flex-start !important; }
       .tab-btn { padding: 7px 14px !important; font-size: 12.5px !important; }
     }
+
+    /* =========================================================
+       RESPONSIVE MULTI-DEVICE: PC, LAPTOP, IPAD GEN 11 & GALAXY A56 5G
+       ========================================================= */
+
+    /* 1. PC DESKTOP LEBAR (>= 1280px) */
+    @media (min-width: 1280px) {
+      .stats-bar, .tabs-wrap, .container {
+        max-width: 1440px !important;
+      }
+      .container.active {
+        grid-template-columns: 420px minmax(0, 1fr) !important;
+        gap: 20px !important;
+      }
+    }
+
+    /* 2. LAPTOP & IPAD GEN 11 LANDSCAPE (1024px - 1279px) */
+    @media (min-width: 1024px) and (max-width: 1279px) {
+      .stats-bar {
+        padding: 14px 18px 0 !important;
+        gap: 10px !important;
+      }
+      .tabs-wrap {
+        padding: 12px 18px 0 !important;
+      }
+      .container.active {
+        grid-template-columns: 360px minmax(0, 1fr) !important;
+        gap: 14px !important;
+        padding: 14px 18px 28px !important;
+      }
+      .card {
+        padding: 16px !important;
+      }
+    }
+
+    /* 3. IPAD GEN 11 PORTRAIT & TABLET (768px - 1023px) */
+    @media (min-width: 768px) and (max-width: 1023px) {
+      header {
+        padding: 14px 20px !important;
+      }
+      header h1 { font-size: 16px !important; }
+      .stats-bar {
+        grid-template-columns: repeat(4, 1fr) !important;
+        padding: 14px 20px 0 !important;
+        gap: 10px !important;
+      }
+      .tabs-wrap {
+        padding: 14px 20px 0 !important;
+      }
+      .tabs {
+        width: 100% !important;
+        justify-content: space-between !important;
+      }
+      .tab-btn {
+        flex: 1 !important;
+        text-align: center !important;
+        padding: 9px 12px !important;
+      }
+      .container.active {
+        grid-template-columns: 1fr !important;
+        padding: 14px 20px 28px !important;
+        gap: 16px !important;
+      }
+    }
+
+    /* 4. SAMSUNG GALAXY A56 5G & SMARTPHONE (<= 767px) */
+    @media (max-width: 767px) {
+      header {
+        padding: 12px 14px !important;
+        border-radius: 0 0 18px 18px !important;
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 8px !important;
+      }
+      header h1 {
+        font-size: 14.5px !important;
+        line-height: 1.3 !important;
+      }
+      header span {
+        font-size: 11px !important;
+        line-height: 1.35 !important;
+      }
+      .header-meta {
+        width: 100% !important;
+        display: flex !important;
+        justify-content: space-between !important;
+        align-items: center !important;
+        text-align: left !important;
+        padding-top: 6px !important;
+        border-top: 1px solid rgba(203, 213, 225, 0.5) !important;
+      }
+      #tgl-hari-ini {
+        margin-top: 0 !important;
+        font-size: 11px !important;
+      }
+
+      /* Kartu Statistik 2x2 Compact */
+      .stats-bar {
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 8px !important;
+        padding: 12px 14px 0 !important;
+      }
+      .stat-card {
+        padding: 10px 12px !important;
+        border-radius: 14px !important;
+      }
+      .stat-val { font-size: 18px !important; }
+
+      /* Tab Navigasi Pill 2x2 rapi tanpa scroll samping */
+      .tabs-wrap {
+        padding: 12px 14px 0 !important;
+      }
+      .tabs {
+        display: grid !important;
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 6px !important;
+        border-radius: 16px !important;
+        width: 100% !important;
+      }
+      .tab-btn {
+        width: 100% !important;
+        text-align: center !important;
+        padding: 8px 10px !important;
+        font-size: 12px !important;
+      }
+
+      /* Kontainer & Kartu */
+      .container.active {
+        grid-template-columns: 1fr !important;
+        padding: 12px 14px 28px !important;
+        gap: 14px !important;
+      }
+      .card {
+        padding: 15px !important;
+        border-radius: 16px !important;
+      }
+
+      /* Input & Font agar nyaman diketik tanpa auto-zoom */
+      input[type="text"],
+      input[type="date"],
+      select,
+      textarea {
+        font-size: 15px !important;
+        padding: 10px 12px !important;
+      }
+
+      /* Baris Pegawai di SPT & SPD tidak berdesakan */
+      .pegawai-row {
+        grid-template-columns: 1fr !important;
+        background: rgba(241, 245, 249, 0.7) !important;
+        padding: 8px !important;
+        border-radius: 12px !important;
+        border: 1px solid #e2e8f0 !important;
+      }
+      .pegawai-row .btn-danger {
+        width: 100% !important;
+        padding: 6px !important;
+      }
+
+      /* Tabel tetap bisa digeser mulus ke samping tanpa merusak lebar layar */
+      .table-wrap {
+        width: 100% !important;
+        overflow-x: auto !important;
+      }
+      table {
+        min-width: 540px !important;
+      }
+    }
   </style>
 </head>
 <body>
