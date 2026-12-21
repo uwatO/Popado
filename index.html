@@ -659,6 +659,38 @@
         min-width: 540px !important;
       }
     }
+    /* Indikator Status Supabase */
+    .sb-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      margin-right: 6px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #475569;
+    }
+    .sb-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #eab308; /* Kuning default */
+    }
+    .sb-status.connected {
+      background: #dcfce7;
+      border-color: #86efac;
+      color: #166534;
+    }
+    .sb-status.connected .sb-dot { background: #16a34a; }
+    .sb-status.disconnected {
+      background: #fee2e2;
+      border-color: #fca5a5;
+      color: #991b1b;
+    }
+    .sb-status.disconnected .sb-dot { background: #dc2626; }
   </style>
 </head>
 <body>
@@ -674,7 +706,13 @@
       </div>
     </div>
     <div class="header-meta">
-      <div class="year-pill" id="tahun-aktif">Tahun Anggaran 2026</div>
+      <div style="display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:6px;">
+        <span class="sb-status" id="sb-status">
+          <span class="sb-dot"></span>
+          <span id="sb-status-text">Menghubungkan...</span>
+        </span>
+        <div class="year-pill" id="tahun-aktif">Tahun Anggaran 2026</div>
+      </div>
       <div id="tgl-hari-ini"></div>
     </div>
   </header>
@@ -1062,39 +1100,18 @@
     </div>
   </div>
 
+  function setStatusSupabase(state, text) {
+    const el = document.getElementById('sb-status');
+    const txt = document.getElementById('sb-status-text');
+    if (!el || !txt) return;
+    el.className = 'sb-status ' + state;
+    txt.textContent = text;
+  }
 <script>
   const SUPABASE_URL = "https://tamsqfagwgvfvsowqzco.supabase.co";
   const SUPABASE_ANON_KEY = "sb_publishable_Jb3ai20xwbIHrn26TvVT1w_MhO6Ekr5";
-const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-async function muatDataCloud() {
-  const [sm, sk, spt, spd] = await Promise.all([
-    sb.from('popado_surat_masuk').select('*').order('agenda', { ascending: true }),
-    sb.from('popado_surat_keluar').select('*').order('urut', { ascending: true }),
-    sb.from('popado_spt').select('*').order('urut', { ascending: true }),
-    sb.from('popado_spd').select('*').order('urut', { ascending: true })
-  ]);
-
-  if (!sm.error && sm.data) dataMasuk = sm.data.map(r => ({
-    agenda: r.agenda, tglTerima: r.tgl_terima, tglSurat: r.tgl_surat,
-    nomor: r.nomor, perihal: r.perihal, asal: r.asal, sifat: r.sifat,
-    diteruskan: r.diteruskan, tglTeruskan: r.tgl_teruskan, catatan: r.catatan
-  }));
-  if (!sk.error && sk.data) dataKeluar = sk.data.map(r => ({
-    urut: r.urut, kode: r.kode, tgl: r.tgl, perihal: r.perihal, nomorSurat: r.nomor_surat
-  }));
-  if (!spt.error && spt.data) dataSPT = spt.data.map(r => ({
-    urut: r.urut, nomorSPT: r.nomor_spt, tgl: r.tgl, pegawai: r.pegawai || [],
-    lama: r.lama, tujuan: r.tujuan, maksud: r.maksud
-  }));
-  if (!spd.error && spd.data) dataSPD = spd.data.map(r => ({
-    urut: r.urut, nomorSPD: r.nomor_spd, nama: r.nama, tgl: r.tgl,
-    lama: r.lama, tujuan: r.tujuan, maksud: r.maksud
-  }));
-
-  renderMasuk(); renderKeluar(); renderSPT(); renderSPD();
-}
-muatDataCloud();
   const now = new Date();
   const TAHUN = now.getFullYear();
   const today = now.toISOString().split('T')[0];
@@ -1222,10 +1239,10 @@ muatDataCloud();
   document.getElementById('spt-tujuan').innerHTML = DAFTAR_TUJUAN_HTML;
   document.getElementById('spd-tujuan').innerHTML = DAFTAR_TUJUAN_HTML;
 
-  let dataMasuk = JSON.parse(localStorage.getItem('onitu_sm') || '[]');
-  let dataKeluar = JSON.parse(localStorage.getItem('onitu_sk') || '[]');
-  let dataSPT = JSON.parse(localStorage.getItem('onitu_spt') || '[]');
-  let dataSPD = JSON.parse(localStorage.getItem('onitu_spd') || '[]');
+  let dataMasuk = [];
+  let dataKeluar = [];
+  let dataSPT = [];
+  let dataSPD = [];
   let barisPegawaiSPT = [''];
   let barisPegawai = [''];
 
@@ -1251,6 +1268,51 @@ muatDataCloud();
   }
 
   function pad2(n) { return String(n).padStart(2, '0'); }
+
+  // === SINKRONISASI CLOUD SUPABASE ===
+  async function muatDataCloud() {
+    try {
+      const [sm, sk, spt, spd] = await Promise.all([
+        sb.from('popado_surat_masuk').select('*').order('agenda', { ascending: true }),
+        sb.from('popado_surat_keluar').select('*').order('urut', { ascending: true }),
+        sb.from('popado_spt').select('*').order('urut', { ascending: true }),
+        sb.from('popado_spd').select('*').order('urut', { ascending: true })
+      ]);
+
+      const adaError = sm.error || sk.error || spt.error || spd.error;
+      if (adaError) {
+        setStatusSupabase('disconnected', 'Supabase Gagal');
+        console.error('Supabase error:', adaError);
+        return;
+      }
+
+      if (sm.data) dataMasuk = sm.data.map(r => ({
+        agenda: r.agenda, tglTerima: r.tgl_terima, tglSurat: r.tgl_surat,
+        nomor: r.nomor, perihal: r.perihal, asal: r.asal, sifat: r.sifat,
+        diteruskan: r.diteruskan, tglTeruskan: r.tgl_teruskan, catatan: r.catatan
+      }));
+      if (sk.data) dataKeluar = sk.data.map(r => ({
+        urut: r.urut, kode: r.kode, tgl: r.tgl, perihal: r.perihal, nomorSurat: r.nomor_surat
+      }));
+      if (spt.data) dataSPT = spt.data.map(r => ({
+        urut: r.urut, nomorSPT: r.nomor_spt, tgl: r.tgl, pegawai: r.pegawai || [],
+        lama: r.lama, tujuan: r.tujuan, maksud: r.maksud
+      }));
+      if (spd.data) dataSPD = spd.data.map(r => ({
+        urut: r.urut, nomorSPD: r.nomor_spd, nama: r.nama, tgl: r.tgl,
+        lama: r.lama, tujuan: r.tujuan, maksud: r.maksud
+      }));
+
+      setStatusSupabase('connected', 'Supabase Terhubung');
+      renderMasuk();
+      renderKeluar();
+      renderSPT();
+      renderSPD();
+    } catch (err) {
+      setStatusSupabase('disconnected', 'Offline / Gagal');
+      console.error('Koneksi Supabase error:', err);
+    }
+  }
 
   // === MODAL DISPOSISI ===
   function bukaModalDisposisi() {
@@ -1278,13 +1340,13 @@ muatDataCloud();
       <tr>
         <td style="white-space:nowrap;">
           <b style="font-size:14px; color:#1e3a8a;">#${d.agenda}</b><br>
-          <span style="color:#64748b; font-size:11px;">${d.tglTerima}</span>
+          <span style="color:#64748b; font-size:11px;">${d.tglTerima || '-'}</span>
         </td>
         <td>
           <div style="margin-bottom:4px;">
-            <span class="badge ${sifatClass}" style="margin-right:4px;">${d.sifat}</span>
+            <span class="badge ${sifatClass}" style="margin-right:4px;">${d.sifat || 'Biasa'}</span>
             <b>${d.nomor}</b>
-            <span style="color:#64748b; font-size:11px;">(${d.tglSurat})</span>
+            <span style="color:#64748b; font-size:11px;">(${d.tglSurat || '-'})</span>
           </div>
           <div style="font-weight:600; color:#0f172a; margin-bottom:2px;">${d.perihal || '-'}</div>
           <div style="color:#475569; font-size:11px;">Dari: <b>${d.asal}</b></div>
@@ -1413,25 +1475,28 @@ Bappeda Litbang Kab. Kolaka Timur
     win.document.close();
   }
 
-  function simpanSuratMasuk() {
+  async function simpanSuratMasuk() {
     const nomor = document.getElementById('sm-nomor').value.trim();
     const perihal = document.getElementById('sm-perihal').value.trim();
     const asal = document.getElementById('sm-asal').value.trim();
     if (!nomor || !perihal || !asal) return alert('Nomor Surat, Perihal, dan Asal Surat wajib diisi!');
 
-    dataMasuk.push({
+    const rowBaru = {
       agenda: dataMasuk.length + 1,
-      tglTerima: document.getElementById('sm-tgl-terima').value,
-      tglSurat: document.getElementById('sm-tgl-surat').value,
+      tgl_terima: document.getElementById('sm-tgl-terima').value || null,
+      tgl_surat: document.getElementById('sm-tgl-surat').value || null,
       nomor,
       perihal,
       asal,
       sifat: document.getElementById('sm-sifat').value,
       diteruskan: document.getElementById('sm-diteruskan').value.trim(),
-      tglTeruskan: document.getElementById('sm-tgl-teruskan').value,
+      tgl_teruskan: document.getElementById('sm-tgl-teruskan').value || null,
       catatan: document.getElementById('sm-catatan').value.trim()
-    });
-    localStorage.setItem('onitu_sm', JSON.stringify(dataMasuk));
+    };
+
+    const { error } = await sb.from('popado_surat_masuk').insert([rowBaru]);
+    if (error) return alert('Gagal menyimpan ke Supabase: ' + error.message);
+
     document.getElementById('sm-nomor').value = '';
     document.getElementById('sm-perihal').value = '';
     document.getElementById('sm-asal').value = '';
@@ -1439,7 +1504,7 @@ Bappeda Litbang Kab. Kolaka Timur
     document.getElementById('sm-catatan').value = '';
     document.getElementById('sm-lampiran').value = '';
     document.querySelectorAll('#modal-disposisi-list input').forEach(c => c.checked = false);
-    renderMasuk();
+    await muatDataCloud();
   }
 
   // === SURAT KELUAR ===
@@ -1459,7 +1524,7 @@ Bappeda Litbang Kab. Kolaka Timur
       <tr>
         <td><b>${pad2(d.urut)}</b></td>
         <td><span class="badge">${d.nomorSurat}</span></td>
-        <td style="white-space:nowrap;">${d.tgl}</td>
+        <td style="white-space:nowrap;">${d.tgl || '-'}</td>
         <td>${d.kode}</td>
         <td>${d.perihal}</td>
       </tr>
@@ -1467,22 +1532,23 @@ Bappeda Litbang Kab. Kolaka Timur
     updateStats();
   }
 
-  function simpanSuratKeluar() {
+  async function simpanSuratKeluar() {
     const kode = document.getElementById('sk-kode').value.trim();
     const perihal = document.getElementById('sk-perihal').value.trim();
     if (!kode || !perihal) return alert('Kode klasifikasi dan perihal wajib diisi!');
 
     const urut = dataKeluar.length + 1;
-    const urut2 = pad2(urut);
-    const tgl = document.getElementById('sk-tgl').value;
+    const tgl = document.getElementById('sk-tgl').value || null;
     const thn = tgl ? tgl.split('-')[0] : TAHUN;
-    dataKeluar.push({
-      urut, kode, tgl, perihal,
-      nomorSurat: `${kode}/${urut2}/bappeda/${thn}`
-    });
-    localStorage.setItem('onitu_sk', JSON.stringify(dataKeluar));
+    const nomorSurat = `${kode}/${pad2(urut)}/bappeda/${thn}`;
+
+    const { error } = await sb.from('popado_surat_keluar').insert([{
+      urut, kode, tgl, perihal, nomor_surat: nomorSurat
+    }]);
+    if (error) return alert('Gagal menyimpan ke Supabase: ' + error.message);
+
     document.getElementById('sk-perihal').value = '';
-    renderKeluar();
+    await muatDataCloud();
   }
 
   // === PENOMORAN SPT ===
@@ -1551,8 +1617,8 @@ Bappeda Litbang Kab. Kolaka Timur
       <tr>
         <td><b>${pad2(d.urut)}</b></td>
         <td><span class="badge ${cls}">${d.nomorSPT}</span></td>
-        <td style="white-space:nowrap;">${d.tgl}</td>
-        <td>${d.pegawai.join('<br>')}</td>
+        <td style="white-space:nowrap;">${d.tgl || '-'}</td>
+        <td>${(d.pegawai || []).join('<br>')}</td>
         <td style="white-space:nowrap;">${d.lama}</td>
         <td>${d.tujuan}</td>
         <td>${d.maksud}</td>
@@ -1562,9 +1628,9 @@ Bappeda Litbang Kab. Kolaka Timur
     updateStats();
   }
 
-  function simpanSPT() {
+  async function simpanSPT() {
     const pegawaiValid = barisPegawaiSPT.map(n => n.trim()).filter(Boolean);
-    const tgl = document.getElementById('spt-tgl').value;
+    const tgl = document.getElementById('spt-tgl').value || null;
     const thn = tgl ? tgl.split('-')[0] : TAHUN;
     const lama = document.getElementById('spt-lama').value.trim();
     const tujuan = document.getElementById('spt-tujuan').value.trim();
@@ -1575,21 +1641,18 @@ Bappeda Litbang Kab. Kolaka Timur
     }
 
     const urut = dataSPT.length + 1;
-    dataSPT.push({
-      urut,
-      nomorSPT: `800.1.11.1/${pad2(urut)}/${getKodeJenisSPT()}/bappeda/${thn}`,
-      tgl,
-      pegawai: pegawaiValid,
-      lama,
-      tujuan,
-      maksud
-    });
-    localStorage.setItem('onitu_spt', JSON.stringify(dataSPT));
+    const nomorSPT = `800.1.11.1/${pad2(urut)}/${getKodeJenisSPT()}/bappeda/${thn}`;
+
+    const { error } = await sb.from('popado_spt').insert([{
+      urut, nomor_spt: nomorSPT, tgl, pegawai: pegawaiValid, lama, tujuan, maksud
+    }]);
+    if (error) return alert('Gagal menyimpan ke Supabase: ' + error.message);
+
     barisPegawaiSPT = [''];
     document.getElementById('spt-tujuan').value = '';
     document.getElementById('spt-maksud').value = '';
     hitungLamaPerjalananSPT();
-    renderSPT();
+    await muatDataCloud();
   }
 
   // === PENOMORAN SPD ===
@@ -1653,7 +1716,7 @@ Bappeda Litbang Kab. Kolaka Timur
         <td><b>${pad2(d.urut)}</b></td>
         <td>${d.nama}</td>
         <td><span class="badge">${d.nomorSPD}</span></td>
-        <td style="white-space:nowrap;">${d.tgl}</td>
+        <td style="white-space:nowrap;">${d.tgl || '-'}</td>
         <td style="white-space:nowrap;">${d.lama}</td>
         <td>${d.maksud}</td>
         <td>${d.tujuan}</td>
@@ -1662,42 +1725,53 @@ Bappeda Litbang Kab. Kolaka Timur
     updateStats();
   }
 
-  function simpanSPD() {
+  async function simpanSPD() {
     const namaValid = barisPegawai.map(n => n.trim()).filter(Boolean);
     const lama = document.getElementById('spd-lama').value.trim();
     const tujuan = document.getElementById('spd-tujuan').value.trim();
     const maksud = document.getElementById('spd-maksud').value.trim();
-    const tgl = document.getElementById('spd-tgl').value;
+    const tgl = document.getElementById('spd-tgl').value || null;
     const thn = tgl ? tgl.split('-')[0] : TAHUN;
 
     if (!namaValid.length || !lama || lama.includes('tidak valid') || !tujuan || !maksud) {
       return alert('Minimal 1 pegawai dipilih, tanggal berangkat/kembali valid, tujuan dipilih, dan maksud wajib diisi!');
     }
 
-    namaValid.forEach(nama => {
-      const urut = dataSPD.length + 1;
-      dataSPD.push({
+    const rowsBaru = namaValid.map((nama, i) => {
+      const urut = dataSPD.length + 1 + i;
+      return {
         urut,
-        nomorSPD: `000.1.2.3/${pad2(urut)}/bappeda/${thn}`,
+        nomor_spd: `000.1.2.3/${pad2(urut)}/bappeda/${thn}`,
         nama, tgl, lama, tujuan, maksud
-      });
+      };
     });
 
-    localStorage.setItem('onitu_spd', JSON.stringify(dataSPD));
+    const { error } = await sb.from('popado_spd').insert(rowsBaru);
+    if (error) return alert('Gagal menyimpan ke Supabase: ' + error.message);
+
     barisPegawai = [''];
     document.getElementById('spd-tujuan').value = '';
     document.getElementById('spd-maksud').value = '';
     hitungLamaPerjalanan();
-    renderSPD();
+    await muatDataCloud();
   }
 
-  // Jalankan render awal
+  // Aktifkan Realtime agar semua ruangan otomatis update tanpa refresh
+  function mulaiRealtimePopado() {
+    sb.channel('popado-realtime')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'popado_surat_masuk' }, () => muatDataCloud())
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'popado_surat_keluar' }, () => muatDataCloud())
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'popado_spt' }, () => muatDataCloud())
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'popado_spd' }, () => muatDataCloud())
+      .subscribe();
+  }
+
+  // Jalankan render awal & muat data cloud
   hitungLamaPerjalananSPT();
   hitungLamaPerjalanan();
-  renderMasuk();
-  renderKeluar();
-  renderSPT();
-  renderSPD();
+  muatDataCloud();
+  mulaiRealtimePopado();
+</script>
 </script>
 </body>
 </html>
