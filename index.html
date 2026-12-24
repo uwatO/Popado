@@ -9,20 +9,20 @@
   <link rel="preload" as="image" href="https://uwato.github.io/onitu/Lambang_Kabupaten_Kolaka_Timur.png">
   <style>
     :root {
-      --primary: #1d4ed8;
-      --primary-dark: #1e3a8a;
-      --primary-light: #eff6ff;
+      --primary: #0284c7;
+      --primary-dark: #0369a1;
+      --primary-light: #e0f2fe;
       --accent: #0f766e;
       --success: #16a34a;
       --danger: #dc2626;
-      --bg: #f1f5f9;
-      --card: #ffffff;
+      --bg: #cbd5e1;
+      --card: #f1f5f9;
       --text: #0f172a;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --input-border: #cbd5e1;
-      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
-      --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.08);
+      --muted: #475569;
+      --border: #94a3b8;
+      --input-border: #94a3b8;
+      --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.08);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.12);
       --radius: 12px;
     }
 
@@ -31,38 +31,38 @@
 
     /* Header */
     header {
-      background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 60%, #2563eb 100%);
-      color: #fff;
-      padding: 16px 24px;
+      background: rgba(226, 232, 240, 0.92);
+      color: var(--text);
+      padding: 12px 24px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
       gap: 12px;
-      box-shadow: 0 2px 10px rgba(29, 78, 216, 0.25);
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+      border-bottom: 1px solid #94a3b8;
+      border-radius: 0 0 22px 22px;
     }
     .brand { display: flex; align-items: center; gap: 12px; }
     .brand-icon {
-      width: 40px; height: 40px;
-      background: rgba(255, 255, 255, 0.16);
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      border-radius: 10px;
+      width: 44px; height: 44px;
       display: flex; align-items: center; justify-content: center;
-      font-weight: 800; font-size: 16px; letter-spacing: 0.5px;
+      flex-shrink: 0;
     }
-    header h1 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: 0.2px; }
-    header span { font-size: 12px; opacity: 0.9; display: block; margin-top: 2px; }
+    header h1 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: 0.2px; color: #0f172a; }
+    header span { font-size: 12px; color: #334155; display: block; margin-top: 2px; }
     .header-meta { text-align: right; }
     .year-pill {
       display: inline-block;
-      background: rgba(255, 255, 255, 0.18);
-      border: 1px solid rgba(255, 255, 255, 0.3);
+      background: rgba(2, 132, 199, 0.14);
+      border: 1px solid rgba(2, 132, 199, 0.35);
+      color: #075985;
       padding: 5px 12px;
       border-radius: 999px;
       font-weight: 700;
       font-size: 12px;
     }
-    #tgl-hari-ini { font-size: 11px; opacity: 0.88; margin-top: 4px; }
+    #tgl-hari-ini { font-size: 11px; color: #334155; margin-top: 4px; }
 
     /* Baris Statistik */
     .stats-bar {
@@ -75,13 +75,13 @@
     }
     .stat-card {
       background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
+      border: 1px solid #cbd5e1;
+      border-radius: 20px;
       padding: 12px 16px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      box-shadow: var(--shadow-sm);
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
     }
     .stat-label { font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; }
     .stat-val { font-size: 20px; font-weight: 800; color: var(--text); margin-top: 2px; }
@@ -96,30 +96,32 @@
     .tabs {
       display: flex;
       gap: 6px;
-      background: #fff;
+      background: rgba(226, 232, 240, 0.88);
       padding: 6px;
-      border-radius: var(--radius);
-      border: 1px solid var(--border);
-      box-shadow: var(--shadow-sm);
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
       overflow-x: auto;
+      width: fit-content;
+      max-width: 100%;
     }
     .tab-btn {
-      padding: 9px 18px;
+      padding: 8px 18px;
       border: none;
-      border-radius: 8px;
+      border-radius: 999px;
       background: transparent;
       cursor: pointer;
       font-weight: 600;
       font-size: 13px;
-      color: var(--muted);
+      color: #334155;
       white-space: nowrap;
       transition: all 0.2s ease;
     }
-    .tab-btn:hover { background: #f8fafc; color: var(--text); }
+    .tab-btn:hover { background: rgba(241, 245, 249, 0.8); color: #0f172a; }
     .tab-btn.active {
-      background: var(--primary);
+      background: linear-gradient(135deg, #0284c7, #0369a1);
       color: #fff;
-      box-shadow: 0 2px 6px rgba(29, 78, 216, 0.25);
+      box-shadow: 0 4px 10px rgba(3, 105, 161, 0.28);
     }
 
     /* Layout Utama */
@@ -135,17 +137,19 @@
     .container.active { display: grid; }
 
     .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
+      background: rgba(241, 245, 249, 0.90);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid #cbd5e1;
+      border-radius: 20px;
       padding: 20px;
-      box-shadow: var(--shadow-sm);
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
     }
     .card-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      border-bottom: 1px solid var(--border);
+      border-bottom: 1px solid #cbd5e1;
       padding-bottom: 10px;
       margin-bottom: 14px;
       gap: 8px;
@@ -154,7 +158,7 @@
       margin: 0;
       font-size: 14px;
       font-weight: 700;
-      color: var(--primary-dark);
+      color: #0c4a6e;
     }
 
     /* Form */
@@ -168,86 +172,95 @@
     }
     input, select, textarea {
       width: 100%;
-      padding: 8px 11px;
+      padding: 9px 12px;
       border: 1px solid var(--input-border);
-      border-radius: 8px;
+      border-radius: 12px;
       font-size: 13px;
       color: var(--text);
-      background: #fff;
+      background: #f8fafc;
       transition: border-color 0.15s, box-shadow 0.15s;
     }
     input:focus, select:focus, textarea:focus {
       outline: none;
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+      border-color: #0284c7;
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.18);
     }
     input[readonly], textarea[readonly] {
-      background: #f1f5f9;
+      background: #e2e8f0;
       font-weight: 700;
       color: #1e293b;
-      border-color: var(--border);
+      border-color: #94a3b8;
     }
     input[type="file"] {
       padding: 6px 8px;
-      background: #f8fafc;
+      background: #e2e8f0;
       font-size: 12px;
     }
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
     /* Tombol */
     .btn {
-      background: var(--primary);
+      background: linear-gradient(135deg, #0284c7, #0369a1);
       color: #fff;
       border: none;
       padding: 10px 16px;
-      border-radius: 8px;
+      border-radius: 999px;
       cursor: pointer;
       font-weight: 600;
       font-size: 13px;
       width: 100%;
       margin-top: 6px;
-      transition: background 0.15s, transform 0.05s;
+      box-shadow: 0 4px 12px rgba(3, 105, 161, 0.22);
+      transition: filter 0.15s, transform 0.05s;
     }
-    .btn:hover { background: var(--primary-dark); }
+    .btn:hover { filter: brightness(0.95); }
     .btn:active { transform: translateY(1px); }
     .btn-sm {
-      padding: 5px 10px;
+      padding: 5px 12px;
       font-size: 11px;
       width: auto;
       margin: 0;
-      border-radius: 6px;
+      border-radius: 999px;
       background: var(--accent);
     }
-    .btn-sm:hover { filter: brightness(0.92); }
     .btn-outline {
-      background: var(--primary-light);
-      color: var(--primary);
-      border: 1px solid #bfdbfe;
+      background: #e0f2fe;
+      color: #0369a1;
+      border: 1px solid #7dd3fc;
       padding: 8px 12px;
       font-size: 12px;
       margin-top: 6px;
+      box-shadow: none;
     }
-    .btn-outline:hover { background: #dbeafe; }
-    .btn-danger { background: var(--danger); }
-    .btn-wa { background: var(--success); }
-    .btn-print { background: var(--primary); }
+    .btn-outline:hover { background: #bae6fd; }
+    .btn-danger {
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+      box-shadow: 0 3px 10px rgba(220, 38, 38, 0.2);
+    }
+    .btn-wa {
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      box-shadow: 0 3px 10px rgba(22, 163, 74, 0.22);
+    }
+    .btn-print { background: linear-gradient(135deg, #0284c7, #0369a1); }
 
     /* Tabel Riwayat */
     .table-wrap {
       overflow-x: auto;
-      border: 1px solid var(--border);
-      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+      background: #f8fafc;
     }
-    table { width: 100%; border-collapse: collapse; font-size: 12px; background: #fff; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; background: transparent; }
     th, td {
-      border-bottom: 1px solid var(--border);
+      border-bottom: 1px solid #cbd5e1;
       padding: 10px 12px;
       text-align: left;
       vertical-align: top;
     }
-    th {
-      background: #f8fafc;
-      color: #334155;
+    thead th {
+      background: #cbd5e1;
+      color: #1e293b;
       font-weight: 700;
       white-space: nowrap;
       font-size: 11px;
@@ -255,7 +268,7 @@
       letter-spacing: 0.3px;
     }
     tbody tr:last-child td { border-bottom: none; }
-    tbody tr:hover { background: #f8fafc; }
+    tbody tr:hover { background: #e2e8f0; }
 
     .badge {
       display: inline-block;
@@ -305,19 +318,19 @@
     }
     .modal-overlay.show { display: flex; }
     .modal-box {
-      background: #fff;
+      background: #f1f5f9;
       width: 440px;
       max-width: 100%;
-      border-radius: 14px;
+      border-radius: 16px;
       padding: 20px;
       box-shadow: var(--shadow-md);
-      border: 1px solid var(--border);
+      border: 1px solid #94a3b8;
     }
     .modal-box h3 {
       margin: 0 0 12px 0;
       font-size: 15px;
-      color: var(--primary-dark);
-      border-bottom: 1px solid var(--border);
+      color: #0c4a6e;
+      border-bottom: 1px solid #cbd5e1;
       padding-bottom: 10px;
     }
     .disposisi-item {
@@ -326,14 +339,14 @@
       gap: 10px;
       padding: 9px 8px;
       border-radius: 8px;
-      border-bottom: 1px solid #f1f5f9;
+      border-bottom: 1px solid #cbd5e1;
       font-size: 12px;
       font-weight: 600;
       color: #1e293b;
       cursor: pointer;
       transition: background 0.12s;
     }
-    .disposisi-item:hover { background: var(--primary-light); }
+    .disposisi-item:hover { background: #e0f2fe; }
     .disposisi-item input { width: auto; margin-top: 2px; cursor: pointer; }
     .modal-actions {
       display: flex;
@@ -342,323 +355,12 @@
     }
     .modal-actions .btn { margin-top: 0; }
 
-    /* Responsif HP & Tablet */
-    @media (max-width: 980px) {
-      .container { grid-template-columns: 1fr; padding: 12px 16px 24px; }
-      .stats-bar { grid-template-columns: repeat(2, 1fr); padding: 12px 16px 0; }
-      .tabs-wrap { padding: 12px 16px 0; }
-      header { padding: 14px 16px; }
-      .header-meta { text-align: left; }
-    }
-    @media (max-width: 520px) {
-      .row-2 { grid-template-columns: 1fr; }
-      .pegawai-row { grid-template-columns: 1fr 1fr 32px; }
-    }
-
-    /* =========================================================
-       TEMA ONITU MU UNTUK POPADO (LIGHT MODE & GLASSMORPHISM)
-       ========================================================= */
-    :root {
-      --bg-onitu: linear-gradient(135deg, #e8f4fc 0%, #f3f9fd 50%, #e4f0fb 100%);
-      --glass-bg: rgba(255, 255, 255, 0.78);
-      --glass-border: 1px solid rgba(255, 255, 255, 0.92);
-      --glass-shadow: 0 8px 28px rgba(14, 116, 184, 0.08);
-      --primary-grad: linear-gradient(135deg, #00a8e8, #0077b6);
-      --text-dark: #0f172a;
-      --text-muted: #64748b;
-      --radius-card: 20px;
-      --radius-pill: 999px;
-    }
-
+    /* TEMA POPADO SOFT SLATE */
     body {
-      background: var(--bg-onitu) !important;
-      color: var(--text-dark) !important;
+      background: linear-gradient(135deg, #cbd5e1 0%, #dbe4ee 50%, #cbd5e1 100%) !important;
+      color: #0f172a !important;
       font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif !important;
       min-height: 100vh;
-    }
-
-    /* Header mengambang & ramping seperti ONITU MU */
-    header {
-      background: rgba(255, 255, 255, 0.84) !important;
-      backdrop-filter: blur(14px) !important;
-      -webkit-backdrop-filter: blur(14px) !important;
-      color: var(--text-dark) !important;
-      border-bottom: 1px solid rgba(226, 232, 240, 0.9) !important;
-      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04) !important;
-      border-radius: 0 0 22px 22px !important;
-      padding: 12px 24px !important;
-    }
-    header h1 { color: var(--text-dark) !important; }
-    header span { color: var(--text-muted) !important; opacity: 1 !important; }
-    .year-pill {
-      background: rgba(0, 168, 232, 0.12) !important;
-      border: 1px solid rgba(0, 168, 232, 0.25) !important;
-      color: #0369a1 !important;
-    }
-    #tgl-hari-ini { color: var(--text-muted) !important; opacity: 1 !important; }
-
-    /* Kartu Statistik, Form Input, & Buku Agenda (Glassmorphism) */
-    .card,
-    .stat-card {
-      background: var(--glass-bg) !important;
-      backdrop-filter: blur(14px) !important;
-      -webkit-backdrop-filter: blur(14px) !important;
-      border: var(--glass-border) !important;
-      border-radius: var(--radius-card) !important;
-      box-shadow: var(--glass-shadow) !important;
-    }
-
-    /* Navigasi Tab Model Pill (Kapsul) */
-    .tabs {
-      background: rgba(255, 255, 255, 0.72) !important;
-      backdrop-filter: blur(12px) !important;
-      -webkit-backdrop-filter: blur(12px) !important;
-      border: 1px solid rgba(255, 255, 255, 0.95) !important;
-      border-radius: var(--radius-pill) !important;
-      padding: 6px !important;
-      box-shadow: 0 4px 14px rgba(14, 116, 184, 0.07) !important;
-      width: fit-content;
-      max-width: 100%;
-    }
-    .tab-btn {
-      border-radius: var(--radius-pill) !important;
-      padding: 8px 18px !important;
-      font-weight: 600 !important;
-      color: var(--text-muted) !important;
-    }
-    .tab-btn.active {
-      background: var(--primary-grad) !important;
-      color: #ffffff !important;
-      box-shadow: 0 4px 12px rgba(0, 119, 182, 0.28) !important;
-    }
-
-    /* Input, Select, dan Textarea lebih bersih & modern */
-    input, select, textarea {
-      background: rgba(255, 255, 255, 0.92) !important;
-      border: 1px solid #cbd5e1 !important;
-      border-radius: 12px !important;
-      padding: 9px 12px !important;
-      color: var(--text-dark) !important;
-    }
-    input:focus, select:focus, textarea:focus {
-      border-color: #00a8e8 !important;
-      box-shadow: 0 0 0 3px rgba(0, 168, 232, 0.16) !important;
-    }
-    input[readonly], textarea[readonly] {
-      background: rgba(241, 245, 249, 0.85) !important;
-    }
-
-    /* Tombol Aksi */
-    .btn {
-      background: var(--primary-grad) !important;
-      border-radius: var(--radius-pill) !important;
-      box-shadow: 0 4px 12px rgba(0, 119, 182, 0.22) !important;
-    }
-    .btn-outline {
-      background: rgba(239, 246, 255, 0.9) !important;
-      color: #0284c7 !important;
-      border: 1px solid #bae6fd !important;
-      box-shadow: none !important;
-    }
-    .btn-wa {
-      background: linear-gradient(135deg, #22c55e, #16a34a) !important;
-      box-shadow: 0 3px 10px rgba(22, 163, 74, 0.22) !important;
-    }
-    .btn-danger {
-      background: linear-gradient(135deg, #ef4444, #dc2626) !important;
-      box-shadow: 0 3px 10px rgba(220, 38, 38, 0.2) !important;
-    }
-    .btn-sm {
-      border-radius: var(--radius-pill) !important;
-      padding: 5px 12px !important;
-    }
-
-    /* Tabel Buku Agenda rapi */
-    .table-wrap {
-      border: 1px solid rgba(226, 232, 240, 0.85) !important;
-      border-radius: 14px !important;
-      background: rgba(255, 255, 255, 0.7) !important;
-    }
-    table { background: transparent !important; }
-    thead th {
-      background: rgba(241, 245, 249, 0.9) !important;
-      color: #475569 !important;
-    }
-    tbody tr:hover {
-      background: rgba(224, 242, 254, 0.45) !important;
-    }
-
-    @media (max-width: 768px) {
-      .tabs { width: 100% !important; justify-content: flex-start !important; }
-      .tab-btn { padding: 7px 14px !important; font-size: 12.5px !important; }
-    }
-
-    /* =========================================================
-       RESPONSIVE MULTI-DEVICE: PC, LAPTOP, IPAD GEN 11 & GALAXY A56 5G
-       ========================================================= */
-
-    /* 1. PC DESKTOP LEBAR (>= 1280px) */
-    @media (min-width: 1280px) {
-      .stats-bar, .tabs-wrap, .container {
-        max-width: 1440px !important;
-      }
-      .container.active {
-        grid-template-columns: 420px minmax(0, 1fr) !important;
-        gap: 20px !important;
-      }
-    }
-
-    /* 2. LAPTOP & IPAD GEN 11 LANDSCAPE (1024px - 1279px) */
-    @media (min-width: 1024px) and (max-width: 1279px) {
-      .stats-bar {
-        padding: 14px 18px 0 !important;
-        gap: 10px !important;
-      }
-      .tabs-wrap {
-        padding: 12px 18px 0 !important;
-      }
-      .container.active {
-        grid-template-columns: 360px minmax(0, 1fr) !important;
-        gap: 14px !important;
-        padding: 14px 18px 28px !important;
-      }
-      .card {
-        padding: 16px !important;
-      }
-    }
-
-    /* 3. IPAD GEN 11 PORTRAIT & TABLET (768px - 1023px) */
-    @media (min-width: 768px) and (max-width: 1023px) {
-      header {
-        padding: 14px 20px !important;
-      }
-      header h1 { font-size: 16px !important; }
-      .stats-bar {
-        grid-template-columns: repeat(4, 1fr) !important;
-        padding: 14px 20px 0 !important;
-        gap: 10px !important;
-      }
-      .tabs-wrap {
-        padding: 14px 20px 0 !important;
-      }
-      .tabs {
-        width: 100% !important;
-        justify-content: space-between !important;
-      }
-      .tab-btn {
-        flex: 1 !important;
-        text-align: center !important;
-        padding: 9px 12px !important;
-      }
-      .container.active {
-        grid-template-columns: 1fr !important;
-        padding: 14px 20px 28px !important;
-        gap: 16px !important;
-      }
-    }
-
-    /* 4. SAMSUNG GALAXY A56 5G & SMARTPHONE (<= 767px) */
-    @media (max-width: 767px) {
-      header {
-        padding: 12px 14px !important;
-        border-radius: 0 0 18px 18px !important;
-        flex-direction: column !important;
-        align-items: flex-start !important;
-        gap: 8px !important;
-      }
-      header h1 {
-        font-size: 14.5px !important;
-        line-height: 1.3 !important;
-      }
-      header span {
-        font-size: 11px !important;
-        line-height: 1.35 !important;
-      }
-      .header-meta {
-        width: 100% !important;
-        display: flex !important;
-        justify-content: space-between !important;
-        align-items: center !important;
-        text-align: left !important;
-        padding-top: 6px !important;
-        border-top: 1px solid rgba(203, 213, 225, 0.5) !important;
-      }
-      #tgl-hari-ini {
-        margin-top: 0 !important;
-        font-size: 11px !important;
-      }
-
-      /* Kartu Statistik 2x2 Compact */
-      .stats-bar {
-        grid-template-columns: repeat(2, 1fr) !important;
-        gap: 8px !important;
-        padding: 12px 14px 0 !important;
-      }
-      .stat-card {
-        padding: 10px 12px !important;
-        border-radius: 14px !important;
-      }
-      .stat-val { font-size: 18px !important; }
-
-      /* Tab Navigasi Pill 2x2 rapi tanpa scroll samping */
-      .tabs-wrap {
-        padding: 12px 14px 0 !important;
-      }
-      .tabs {
-        display: grid !important;
-        grid-template-columns: repeat(2, 1fr) !important;
-        gap: 6px !important;
-        border-radius: 16px !important;
-        width: 100% !important;
-      }
-      .tab-btn {
-        width: 100% !important;
-        text-align: center !important;
-        padding: 8px 10px !important;
-        font-size: 12px !important;
-      }
-
-      /* Kontainer & Kartu */
-      .container.active {
-        grid-template-columns: 1fr !important;
-        padding: 12px 14px 28px !important;
-        gap: 14px !important;
-      }
-      .card {
-        padding: 15px !important;
-        border-radius: 16px !important;
-      }
-
-      /* Input & Font agar nyaman diketik tanpa auto-zoom */
-      input[type="text"],
-      input[type="date"],
-      select,
-      textarea {
-        font-size: 15px !important;
-        padding: 10px 12px !important;
-      }
-
-      /* Baris Pegawai di SPT & SPD tidak berdesakan */
-      .pegawai-row {
-        grid-template-columns: 1fr !important;
-        background: rgba(241, 245, 249, 0.7) !important;
-        padding: 8px !important;
-        border-radius: 12px !important;
-        border: 1px solid #e2e8f0 !important;
-      }
-      .pegawai-row .btn-danger {
-        width: 100% !important;
-        padding: 6px !important;
-      }
-
-      /* Tabel tetap bisa digeser mulus ke samping tanpa merusak lebar layar */
-      .table-wrap {
-        width: 100% !important;
-        overflow-x: auto !important;
-      }
-      table {
-        min-width: 540px !important;
-      }
     }
 
     /* Indikator Status Supabase */
@@ -671,35 +373,66 @@
       font-size: 11px;
       font-weight: 700;
       margin-right: 6px;
-      border: 1px solid #cbd5e1;
-      background: #f8fafc;
-      color: #475569;
+      border: 1px solid #94a3b8;
+      background: #e2e8f0;
+      color: #334155;
     }
-    .sb-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #eab308;
-    }
-    .sb-status.connected {
-      background: #dcfce7;
-      border-color: #86efac;
-      color: #166534;
-    }
+    .sb-dot { width: 8px; height: 8px; border-radius: 50%; background: #eab308; }
+    .sb-status.connected { background: #dcfce7; border-color: #86efac; color: #166534; }
     .sb-status.connected .sb-dot { background: #16a34a; }
-    .sb-status.disconnected {
-      background: #fee2e2;
-      border-color: #fca5a5;
-      color: #991b1b;
-    }
+    .sb-status.disconnected { background: #fee2e2; border-color: #fca5a5; color: #991b1b; }
     .sb-status.disconnected .sb-dot { background: #dc2626; }
+
+    /* RESPONSIVE MULTI-DEVICE */
+    @media (min-width: 1280px) {
+      .stats-bar, .tabs-wrap, .container { max-width: 1440px !important; }
+      .container.active { grid-template-columns: 420px minmax(0, 1fr) !important; gap: 20px !important; }
+    }
+    @media (min-width: 1024px) and (max-width: 1279px) {
+      .stats-bar { padding: 14px 18px 0 !important; gap: 10px !important; }
+      .tabs-wrap { padding: 12px 18px 0 !important; }
+      .container.active { grid-template-columns: 360px minmax(0, 1fr) !important; gap: 14px !important; padding: 14px 18px 28px !important; }
+      .card { padding: 16px !important; }
+    }
+    @media (min-width: 768px) and (max-width: 1023px) {
+      header { padding: 14px 20px !important; }
+      header h1 { font-size: 16px !important; }
+      .stats-bar { grid-template-columns: repeat(4, 1fr) !important; padding: 14px 20px 0 !important; gap: 10px !important; }
+      .tabs-wrap { padding: 14px 20px 0 !important; }
+      .tabs { width: 100% !important; justify-content: space-between !important; }
+      .tab-btn { flex: 1 !important; text-align: center !important; padding: 9px 12px !important; }
+      .container.active { grid-template-columns: 1fr !important; padding: 14px 20px 28px !important; gap: 16px !important; }
+    }
+    @media (max-width: 767px) {
+      header { padding: 12px 14px !important; border-radius: 0 0 18px 18px !important; flex-direction: column !important; align-items: flex-start !important; gap: 8px !important; }
+      header h1 { font-size: 14.5px !important; line-height: 1.3 !important; }
+      header span { font-size: 11px !important; line-height: 1.35 !important; }
+      .header-meta { width: 100% !important; display: flex !important; justify-content: space-between !important; align-items: center !important; text-align: left !important; padding-top: 6px !important; border-top: 1px solid #94a3b8 !important; }
+      #tgl-hari-ini { margin-top: 0 !important; font-size: 11px !important; }
+      .stats-bar { grid-template-columns: repeat(2, 1fr) !important; gap: 8px !important; padding: 12px 14px 0 !important; }
+      .stat-card { padding: 10px 12px !important; border-radius: 14px !important; }
+      .stat-val { font-size: 18px !important; }
+      .tabs-wrap { padding: 12px 14px 0 !important; }
+      .tabs { display: grid !important; grid-template-columns: repeat(2, 1fr) !important; gap: 6px !important; border-radius: 16px !important; width: 100% !important; }
+      .tab-btn { width: 100% !important; text-align: center !important; padding: 8px 10px !important; font-size: 12px !important; }
+      .container.active { grid-template-columns: 1fr !important; padding: 12px 14px 28px !important; gap: 14px !important; }
+      .card { padding: 15px !important; border-radius: 16px !important; }
+      input[type="text"], input[type="date"], select, textarea { font-size: 15px !important; padding: 10px 12px !important; }
+      .pegawai-row { grid-template-columns: 1fr !important; background: #e2e8f0 !important; padding: 8px !important; border-radius: 12px !important; border: 1px solid #cbd5e1 !important; }
+      .pegawai-row .btn-danger { width: 100% !important; padding: 6px !important; }
+      .table-wrap { width: 100% !important; overflow-x: auto !important; }
+      table { min-width: 540px !important; }
+    }
+    @media (max-width: 520px) {
+      .row-2 { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
 
   <header>
     <div class="brand">
-      <div class="brand-icon" style="background:transparent; border:none; padding:0; width:44px; height:44px; flex-shrink:0;">
+      <div class="brand-icon">
         <img src="https://uwato.github.io/onitu/Lambang_Kabupaten_Kolaka_Timur.png" alt="Logo Kolaka Timur" fetchpriority="high" decoding="sync" width="44" height="44" style="width:44px; height:44px; object-fit:contain; display:block;">
       </div>
       <div>
@@ -862,13 +595,10 @@
         <label>Kode Klasifikasi (PMDN 83/2022 atau ketik manual)</label>
         <input type="text" id="sk-kode" list="list-pmdn83" placeholder="Ketik / pilih kode, misal: 000.1.2.3" oninput="previewNomorKeluar()">
         <datalist id="list-pmdn83">
-          <!-- Perjalanan Dinas & SPT -->
           <option value="800.1.11.1">Surat Perintah Dinas / Surat Tugas (SPT)</option>
           <option value="000.1.2.3">Perjalanan Dinas Dalam Negeri (Pegawai)</option>
           <option value="000.1.2.1">Perjalanan Dinas Dalam Negeri (Kepala Daerah)</option>
           <option value="000.1.3.3">Perjalanan Dinas Luar Negeri (Pegawai)</option>
-
-          <!-- Perencanaan Pembangunan & Penelitian (Bappeda Litbang) -->
           <option value="000.7.1.1">Musrenbang Provinsi</option>
           <option value="000.7.1.2">Musrenbang Nasional</option>
           <option value="000.7.1.3">Musrenbang Kabupaten/Kota</option>
@@ -879,8 +609,6 @@
           <option value="000.7.5">Pemantauan, Evaluasi, Penilaian, dan Pelaporan Perencanaan</option>
           <option value="000.9.2">Penelitian, Pengkajian, dan Pengembangan</option>
           <option value="000.9.10">Seminar, Lokakarya, Temukarya, Workshop</option>
-
-          <!-- Administrasi Umum, Kepegawaian & Keuangan -->
           <option value="000.1.4">Penggunaan Fasilitas Kantor / Kendaraan Dinas</option>
           <option value="000.1.5">Rapat Pimpinan / Undangan / Notula</option>
           <option value="000.5.3.1">Penciptaan Arsip / Buku Agenda / Registrasi</option>
@@ -1119,12 +847,10 @@
   const TAHUN = now.getFullYear();
   const today = now.toISOString().split('T')[0];
 
-  // Tanggal header format Indonesia
   document.getElementById('tgl-hari-ini').textContent = now.toLocaleDateString('id-ID', {
     weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
   });
 
-  // 38 Daftar Pegawai (Bappeda Litbang Kab. Kolaka Timur)
   const DAFTAR_PEGAWAI = [
     "Ferry Armeinus, S.T., M.Eng.Sc.",
     "Made Sudiarta, S.P., M.P.",
@@ -1166,7 +892,6 @@
     "Ida Auliana"
   ];
 
-  // Daftar Tempat Tujuan
   const DAFTAR_TUJUAN_HTML = `
     <option value="">-- Pilih Tempat Tujuan --</option>
     <optgroup label="Dalam Daerah (Kab. Kolaka Timur)">
@@ -1272,7 +997,6 @@
 
   function pad2(n) { return String(n).padStart(2, '0'); }
 
-  // === SINKRONISASI CLOUD SUPABASE ===
   async function muatDataCloud() {
     try {
       const [sm, sk, spt, spd] = await Promise.all([
@@ -1317,22 +1041,15 @@
     }
   }
 
-  // === MODAL DISPOSISI ===
-  function bukaModalDisposisi() {
-    document.getElementById('modal-disposisi').classList.add('show');
-  }
-  function tutupModalDisposisi() {
-    document.getElementById('modal-disposisi').classList.remove('show');
-  }
+  function bukaModalDisposisi() { document.getElementById('modal-disposisi').classList.add('show'); }
+  function tutupModalDisposisi() { document.getElementById('modal-disposisi').classList.remove('show'); }
   function terapkanDisposisi() {
     const dipilih = Array.from(document.querySelectorAll('#modal-disposisi-list input:checked'))
-      .map(c => c.value)
-      .join(', ');
+      .map(c => c.value).join(', ');
     document.getElementById('sm-diteruskan').value = dipilih;
     tutupModalDisposisi();
   }
 
-  // === SURAT MASUK ===
   function renderMasuk() {
     document.getElementById('sm-agenda').value = dataMasuk.length + 1;
     const tbody = document.getElementById('tbody-masuk');
@@ -1342,7 +1059,7 @@
       return `
       <tr>
         <td style="white-space:nowrap;">
-          <b style="font-size:14px; color:#1e3a8a;">#${d.agenda}</b><br>
+          <b style="font-size:14px; color:#0c4a6e;">#${d.agenda}</b><br>
           <span style="color:#64748b; font-size:11px;">${d.tglTerima || '-'}</span>
         </td>
         <td>
@@ -1356,9 +1073,7 @@
         </td>
         <td>
           <div style="font-weight:600; color:#1e293b; font-size:11px; margin-bottom:2px;">${d.diteruskan || '-'}</div>
-          <div style="color:#64748b; font-size:11px;">
-            ${d.tglTeruskan ? `Tgl: ${d.tglTeruskan} • ` : ''}${d.catatan || '-'}
-          </div>
+          <div style="color:#64748b; font-size:11px;">${d.tglTeruskan ? `Tgl: ${d.tglTeruskan} • ` : ''}${d.catatan || '-'}</div>
         </td>
         <td style="text-align:center;">
           <div class="aksi-group">
@@ -1366,8 +1081,7 @@
             <button type="button" class="btn btn-sm btn-wa" onclick="kirimWaDisposisi(${idx})">Kirim WA</button>
           </div>
         </td>
-      </tr>
-    `;
+      </tr>`;
     }).join('') || '<tr><td colspan="4" class="empty-state">Belum ada data surat masuk</td></tr>';
     updateStats();
   }
@@ -1375,30 +1089,13 @@
   function kirimWaDisposisi(idx) {
     const d = dataMasuk[idx];
     if (!d) return;
-    const pesan =
-`*DISPOSISI SURAT MASUK*
-Bappeda Litbang Kab. Kolaka Timur
-
-*No. Agenda:* ${d.agenda}
-*Tgl Terima:* ${d.tglTerima}
-*Asal Surat:* ${d.asal}
-*Nomor Surat:* ${d.nomor}
-*Tgl Surat:* ${d.tglSurat}
-*Perihal:* ${d.perihal || '-'}
-*Sifat:* ${d.sifat}
-
-*Diteruskan Kepada:* ${d.diteruskan || '-'}
-*Tgl Penerusan:* ${d.tglTeruskan || '-'}
-*Catatan:* ${d.catatan || '-'}`;
-
-    const url = 'https://web.whatsapp.com/send?text=' + encodeURIComponent(pesan);
-    window.open(url, '_blank');
+    const pesan = `*DISPOSISI SURAT MASUK*\nBappeda Litbang Kab. Kolaka Timur\n\n*No. Agenda:* ${d.agenda}\n*Tgl Terima:* ${d.tglTerima}\n*Asal Surat:* ${d.asal}\n*Nomor Surat:* ${d.nomor}\n*Tgl Surat:* ${d.tglSurat}\n*Perihal:* ${d.perihal || '-'}\n*Sifat:* ${d.sifat}\n\n*Diteruskan Kepada:* ${d.diteruskan || '-'}\n*Tgl Penerusan:* ${d.tglTeruskan || '-'}\n*Catatan:* ${d.catatan || '-'}`;
+    window.open('https://web.whatsapp.com/send?text=' + encodeURIComponent(pesan), '_blank');
   }
 
   function printDisposisi(idx) {
     const d = dataMasuk[idx];
     if (!d) return;
-
     const daftarJabatan = [
       "KEPALA BAPPEDA LITBANG",
       "SEKRETARIS BAPPEDA LITBANG",
@@ -1408,73 +1105,10 @@ Bappeda Litbang Kab. Kolaka Timur
       "KEPALA SUB BAGIAN PROGRAM",
       "KEPALA SUB BAGIAN KEUANGAN DAN PERLENGKAPAN"
     ];
-
     const listTujuan = (d.diteruskan || '').split(',').map(s => s.trim().toUpperCase());
-    const checklistHtml = daftarJabatan.map(j => {
-      const checked = listTujuan.includes(j.toUpperCase()) ? '&#9745;' : '&#9744;';
-      return `<div style="margin-bottom:4px; font-size:11px;">${checked} &nbsp;${j}</div>`;
-    }).join('');
-
+    const checklistHtml = daftarJabatan.map(j => `<div style="margin-bottom:4px; font-size:11px;">${listTujuan.includes(j.toUpperCase()) ? '&#9745;' : '&#9744;'} &nbsp;${j}</div>`).join('');
     const win = window.open('', '_blank', 'width=800,height=650');
-    win.document.write(`
-      <!DOCTYPE html>
-      <html lang="id">
-      <head>
-        <meta charset="UTF-8">
-        <title>Lembar Disposisi - Agenda ${d.agenda}</title>
-        <style>
-          @page { size: 215mm 165mm; margin: 10mm; }
-          body { font-family: Tahoma, Arial, sans-serif; font-size: 11px; color: #000; margin: 0; }
-          .kop { text-align: center; border-bottom: 2px solid #000; padding-bottom: 6px; margin-bottom: 8px; }
-          .kop h3 { margin: 0; font-size: 13px; }
-          .kop p { margin: 2px 0 0; font-size: 10px; }
-          .judul { text-align: center; font-weight: bold; font-size: 13px; margin: 8px 0; text-decoration: underline; }
-          table { width: 100%; border-collapse: collapse; }
-          td { border: 1px solid #000; padding: 5px 8px; vertical-align: top; }
-          .label { font-weight: bold; }
-        </style>
-      </head>
-      <body onload="window.print();">
-        <div class="kop">
-          <h3>PEMERINTAH KABUPATEN KOLAKA TIMUR</h3>
-          <h3>BAPPEDA, PENELITIAN DAN PENGEMBANGAN</h3>
-          <p>Tirawuta, Kabupaten Kolaka Timur, Provinsi Sulawesi Tenggara</p>
-        </div>
-        <div class="judul">LEMBAR DISPOSISI</div>
-        <table>
-          <tr>
-            <td width="50%"><span class="label">Surat dari :</span><br>${d.asal}</td>
-            <td width="50%"><span class="label">Diterima Tanggal :</span> ${d.tglTerima}<br><span class="label">No. Agenda :</span> ${d.agenda}</td>
-          </tr>
-          <tr>
-            <td><span class="label">No. Surat :</span> ${d.nomor}<br><span class="label">Tgl. Surat :</span> ${d.tglSurat}</td>
-            <td><span class="label">Sifat :</span> ${d.sifat}<br><span class="label">Tgl. Diteruskan :</span> ${d.tglTeruskan || '-'}</td>
-          </tr>
-          <tr>
-            <td colspan="2"><span class="label">Perihal :</span><br>${d.perihal || '-'}</td>
-          </tr>
-          <tr>
-            <td width="55%">
-              <span class="label">Diteruskan kepada Yth :</span><br><br>
-              ${checklistHtml}
-            </td>
-            <td width="45%">
-              <span class="label">Catatan / Arahan Pimpinan :</span><br><br>
-              ${d.catatan || '-'}
-            </td>
-          </tr>
-        </table>
-        <div style="margin-top:14px; display:flex; justify-content:flex-end;">
-          <div style="text-align:center; width:200px;">
-            Tirawuta, ${d.tglTeruskan || d.tglTerima}<br>
-            <b>KEPALA BAPPEDA LITBANG</b>
-            <br><br><br><br>
-            _________________________
-          </div>
-        </div>
-      </body>
-      </html>
-    `);
+    win.document.write(`<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><title>Lembar Disposisi - Agenda ${d.agenda}</title><style>@page{size:215mm 165mm;margin:10mm;}body{font-family:Tahoma,Arial,sans-serif;font-size:11px;color:#000;margin:0;}.kop{text-align:center;border-bottom:2px solid #000;padding-bottom:6px;margin-bottom:8px;}.kop h3{margin:0;font-size:13px;}.kop p{margin:2px 0 0;font-size:10px;}.judul{text-align:center;font-weight:bold;font-size:13px;margin:8px 0;text-decoration:underline;}table{width:100%;border-collapse:collapse;}td{border:1px solid #000;padding:5px 8px;vertical-align:top;}.label{font-weight:bold;}</style></head><body onload="window.print();"><div class="kop"><h3>PEMERINTAH KABUPATEN KOLAKA TIMUR</h3><h3>BAPPEDA, PENELITIAN DAN PENGEMBANGAN</h3><p>Tirawuta, Kabupaten Kolaka Timur, Provinsi Sulawesi Tenggara</p></div><div class="judul">LEMBAR DISPOSISI</div><table><tr><td width="50%"><span class="label">Surat dari :</span><br>${d.asal}</td><td width="50%"><span class="label">Diterima Tanggal :</span> ${d.tglTerima}<br><span class="label">No. Agenda :</span> ${d.agenda}</td></tr><tr><td><span class="label">No. Surat :</span> ${d.nomor}<br><span class="label">Tgl. Surat :</span> ${d.tglSurat}</td><td><span class="label">Sifat :</span> ${d.sifat}<br><span class="label">Tgl. Diteruskan :</span> ${d.tglTeruskan || '-'}</td></tr><tr><td colspan="2"><span class="label">Perihal :</span><br>${d.perihal || '-'}</td></tr><tr><td width="55%"><span class="label">Diteruskan kepada Yth :</span><br><br>${checklistHtml}</td><td width="45%"><span class="label">Catatan / Arahan Pimpinan :</span><br><br>${d.catatan || '-'}</td></tr></table><div style="margin-top:14px;display:flex;justify-content:flex-end;"><div style="text-align:center;width:200px;">Tirawuta, ${d.tglTeruskan || d.tglTerima}<br><b>KEPALA BAPPEDA LITBANG</b><br><br><br><br>_________________________</div></div></body></html>`);
     win.document.close();
   }
 
@@ -1483,34 +1117,22 @@ Bappeda Litbang Kab. Kolaka Timur
     const perihal = document.getElementById('sm-perihal').value.trim();
     const asal = document.getElementById('sm-asal').value.trim();
     if (!nomor || !perihal || !asal) return alert('Nomor Surat, Perihal, dan Asal Surat wajib diisi!');
-
-    const rowBaru = {
+    const { error } = await sb.from('popado_surat_masuk').insert([{
       agenda: dataMasuk.length + 1,
       tgl_terima: document.getElementById('sm-tgl-terima').value || null,
       tgl_surat: document.getElementById('sm-tgl-surat').value || null,
-      nomor,
-      perihal,
-      asal,
+      nomor, perihal, asal,
       sifat: document.getElementById('sm-sifat').value,
       diteruskan: document.getElementById('sm-diteruskan').value.trim(),
       tgl_teruskan: document.getElementById('sm-tgl-teruskan').value || null,
       catatan: document.getElementById('sm-catatan').value.trim()
-    };
-
-    const { error } = await sb.from('popado_surat_masuk').insert([rowBaru]);
+    }]);
     if (error) return alert('Gagal menyimpan ke Supabase: ' + error.message);
-
-    document.getElementById('sm-nomor').value = '';
-    document.getElementById('sm-perihal').value = '';
-    document.getElementById('sm-asal').value = '';
-    document.getElementById('sm-diteruskan').value = '';
-    document.getElementById('sm-catatan').value = '';
-    document.getElementById('sm-lampiran').value = '';
+    ['sm-nomor','sm-perihal','sm-asal','sm-diteruskan','sm-catatan','sm-lampiran'].forEach(id => document.getElementById(id).value = '');
     document.querySelectorAll('#modal-disposisi-list input').forEach(c => c.checked = false);
     await muatDataCloud();
   }
 
-  // === SURAT KELUAR ===
   function previewNomorKeluar() {
     const kode = document.getElementById('sk-kode').value.trim() || '[kode]';
     const urut = pad2(dataKeluar.length + 1);
@@ -1522,15 +1144,8 @@ Bappeda Litbang Kab. Kolaka Timur
 
   function renderKeluar() {
     previewNomorKeluar();
-    const tbody = document.getElementById('tbody-keluar');
-    tbody.innerHTML = dataKeluar.slice().reverse().map(d => `
-      <tr>
-        <td><b>${pad2(d.urut)}</b></td>
-        <td><span class="badge">${d.nomorSurat}</span></td>
-        <td style="white-space:nowrap;">${d.tgl || '-'}</td>
-        <td>${d.kode}</td>
-        <td>${d.perihal}</td>
-      </tr>
+    document.getElementById('tbody-keluar').innerHTML = dataKeluar.slice().reverse().map(d => `
+      <tr><td><b>${pad2(d.urut)}</b></td><td><span class="badge">${d.nomorSurat}</span></td><td style="white-space:nowrap;">${d.tgl || '-'}</td><td>${d.kode}</td><td>${d.perihal}</td></tr>
     `).join('') || '<tr><td colspan="5" class="empty-state">Belum ada data surat keluar</td></tr>';
     updateStats();
   }
@@ -1539,37 +1154,27 @@ Bappeda Litbang Kab. Kolaka Timur
     const kode = document.getElementById('sk-kode').value.trim();
     const perihal = document.getElementById('sk-perihal').value.trim();
     if (!kode || !perihal) return alert('Kode klasifikasi dan perihal wajib diisi!');
-
     const urut = dataKeluar.length + 1;
     const tgl = document.getElementById('sk-tgl').value || null;
     const thn = tgl ? tgl.split('-')[0] : TAHUN;
-    const nomorSurat = `${kode}/${pad2(urut)}/bappeda/${thn}`;
-
-    const { error } = await sb.from('popado_surat_keluar').insert([{
-      urut, kode, tgl, perihal, nomor_surat: nomorSurat
-    }]);
+    const { error } = await sb.from('popado_surat_keluar').insert([{ urut, kode, tgl, perihal, nomor_surat: `${kode}/${pad2(urut)}/bappeda/${thn}` }]);
     if (error) return alert('Gagal menyimpan ke Supabase: ' + error.message);
-
     document.getElementById('sk-perihal').value = '';
     await muatDataCloud();
   }
 
-  // === PENOMORAN SPT ===
   function getKodeJenisSPT() {
     const select = document.getElementById('spt-tujuan');
     const opt = select.options[select.selectedIndex];
     if (!opt || !opt.parentElement) return 'ST.DD';
-    const group = opt.parentElement.label || '';
-    if (group.includes('Dalam Daerah')) return 'ST.DD';
-    return 'ST.LD';
+    return (opt.parentElement.label || '').includes('Dalam Daerah') ? 'ST.DD' : 'ST.LD';
   }
 
   function previewNomorSPT() {
     const urut = dataSPT.length + 1;
     const tgl = document.getElementById('spt-tgl').value;
     const thn = tgl ? tgl.split('-')[0] : TAHUN;
-    const kodeJenis = getKodeJenisSPT();
-    document.getElementById('spt-preview').value = `800.1.11.1/${pad2(urut)}/${kodeJenis}/bappeda/${thn}`;
+    document.getElementById('spt-preview').value = `800.1.11.1/${pad2(urut)}/${getKodeJenisSPT()}/bappeda/${thn}`;
   }
 
   function hitungLamaPerjalananSPT() {
@@ -1582,52 +1187,25 @@ Bappeda Litbang Kab. Kolaka Timur
   }
 
   function renderBarisPegawaiSPT() {
-    const wrap = document.getElementById('spt-pegawai-container');
-    wrap.innerHTML = barisPegawaiSPT.map((nama, i) => {
-      const options = DAFTAR_PEGAWAI.map(p =>
-        `<option value="${p}" ${nama === p ? 'selected' : ''}>${p}</option>`
-      ).join('');
-      return `
-        <div class="pegawai-row-spt">
-          <select onchange="barisPegawaiSPT[${i}] = this.value">
-            <option value="">-- Pilih Pegawai ${i + 1} --</option>
-            ${options}
-          </select>
-          <button type="button" class="btn btn-sm btn-danger" onclick="hapusBarisPegawaiSPT(${i})" title="Hapus">×</button>
-        </div>
-      `;
-    }).join('');
+    document.getElementById('spt-pegawai-container').innerHTML = barisPegawaiSPT.map((nama, i) => `
+      <div class="pegawai-row-spt">
+        <select onchange="barisPegawaiSPT[${i}] = this.value">
+          <option value="">-- Pilih Pegawai ${i + 1} --</option>
+          ${DAFTAR_PEGAWAI.map(p => `<option value="${p}" ${nama === p ? 'selected' : ''}>${p}</option>`).join('')}
+        </select>
+        <button type="button" class="btn btn-sm btn-danger" onclick="hapusBarisPegawaiSPT(${i})" title="Hapus">×</button>
+      </div>`).join('');
   }
 
-  function tambahBarisPegawaiSPT() {
-    barisPegawaiSPT.push('');
-    renderBarisPegawaiSPT();
-  }
-
-  function hapusBarisPegawaiSPT(idx) {
-    if (barisPegawaiSPT.length === 1) return;
-    barisPegawaiSPT.splice(idx, 1);
-    renderBarisPegawaiSPT();
-  }
+  function tambahBarisPegawaiSPT() { barisPegawaiSPT.push(''); renderBarisPegawaiSPT(); }
+  function hapusBarisPegawaiSPT(idx) { if (barisPegawaiSPT.length === 1) return; barisPegawaiSPT.splice(idx, 1); renderBarisPegawaiSPT(); }
 
   function renderSPT() {
     previewNomorSPT();
     renderBarisPegawaiSPT();
-    const tbody = document.getElementById('tbody-spt');
-    tbody.innerHTML = dataSPT.slice().reverse().map(d => {
-      const cls = d.nomorSPT.includes('ST.DD') ? 'badge-dd' : 'badge-ld';
-      return `
-      <tr>
-        <td><b>${pad2(d.urut)}</b></td>
-        <td><span class="badge ${cls}">${d.nomorSPT}</span></td>
-        <td style="white-space:nowrap;">${d.tgl || '-'}</td>
-        <td>${(d.pegawai || []).join('<br>')}</td>
-        <td style="white-space:nowrap;">${d.lama}</td>
-        <td>${d.tujuan}</td>
-        <td>${d.maksud}</td>
-      </tr>
-    `;
-    }).join('') || '<tr><td colspan="7" class="empty-state">Belum ada data penomoran SPT</td></tr>';
+    document.getElementById('tbody-spt').innerHTML = dataSPT.slice().reverse().map(d => `
+      <tr><td><b>${pad2(d.urut)}</b></td><td><span class="badge ${d.nomorSPT.includes('ST.DD') ? 'badge-dd' : 'badge-ld'}">${d.nomorSPT}</span></td><td style="white-space:nowrap;">${d.tgl || '-'}</td><td>${(d.pegawai || []).join('<br>')}</td><td style="white-space:nowrap;">${d.lama}</td><td>${d.tujuan}</td><td>${d.maksud}</td></tr>
+    `).join('') || '<tr><td colspan="7" class="empty-state">Belum ada data penomoran SPT</td></tr>';
     updateStats();
   }
 
@@ -1638,19 +1216,12 @@ Bappeda Litbang Kab. Kolaka Timur
     const lama = document.getElementById('spt-lama').value.trim();
     const tujuan = document.getElementById('spt-tujuan').value.trim();
     const maksud = document.getElementById('spt-maksud').value.trim();
-
     if (!pegawaiValid.length || !lama || lama.includes('tidak valid') || !tujuan || !maksud) {
       return alert('Minimal 1 pegawai dipilih, tanggal berangkat/kembali valid, tujuan dipilih, dan maksud SPT wajib diisi!');
     }
-
     const urut = dataSPT.length + 1;
-    const nomorSPT = `800.1.11.1/${pad2(urut)}/${getKodeJenisSPT()}/bappeda/${thn}`;
-
-    const { error } = await sb.from('popado_spt').insert([{
-      urut, nomor_spt: nomorSPT, tgl, pegawai: pegawaiValid, lama, tujuan, maksud
-    }]);
+    const { error } = await sb.from('popado_spt').insert([{ urut, nomor_spt: `800.1.11.1/${pad2(urut)}/${getKodeJenisSPT()}/bappeda/${thn}`, tgl, pegawai: pegawaiValid, lama, tujuan, maksud }]);
     if (error) return alert('Gagal menyimpan ke Supabase: ' + error.message);
-
     barisPegawaiSPT = [''];
     document.getElementById('spt-tujuan').value = '';
     document.getElementById('spt-maksud').value = '';
@@ -1658,72 +1229,37 @@ Bappeda Litbang Kab. Kolaka Timur
     await muatDataCloud();
   }
 
-  // === PENOMORAN SPD ===
   function hitungLamaPerjalanan() {
     const b = document.getElementById('spd-tgl-berangkat').value;
     const k = document.getElementById('spd-tgl-kembali').value;
     const out = document.getElementById('spd-lama');
     if (!b || !k) { out.value = ''; return; }
-
-    const tgl1 = new Date(b);
-    const tgl2 = new Date(k);
-    const selisih = Math.round((tgl2 - tgl1) / (1000 * 60 * 60 * 24));
-    if (selisih < 0) {
-      out.value = 'Tanggal kembali tidak valid!';
-      return;
-    }
-    out.value = `${selisih + 1} hari`;
+    const selisih = Math.round((new Date(k) - new Date(b)) / (1000 * 60 * 60 * 24));
+    out.value = selisih < 0 ? 'Tanggal kembali tidak valid!' : `${selisih + 1} hari`;
   }
 
   function renderBarisPegawai() {
     const tgl = document.getElementById('spd-tgl').value;
     const thn = tgl ? tgl.split('-')[0] : TAHUN;
     const startUrut = dataSPD.length + 1;
-    const wrap = document.getElementById('spd-pegawai-container');
-
-    wrap.innerHTML = barisPegawai.map((nama, i) => {
-      const no = pad2(startUrut + i);
-      const format = `000.1.2.3/${no}/bappeda/${thn}`;
-      const options = DAFTAR_PEGAWAI.map(p =>
-        `<option value="${p}" ${nama === p ? 'selected' : ''}>${p}</option>`
-      ).join('');
-      return `
-        <div class="pegawai-row">
-          <select onchange="barisPegawai[${i}] = this.value">
-            <option value="">-- Pilih Pegawai ${i + 1} --</option>
-            ${options}
-          </select>
-          <input type="text" readonly value="${format}" style="font-size:11px; text-align:center;">
-          <button type="button" class="btn btn-sm btn-danger" onclick="hapusBarisPegawai(${i})" title="Hapus">×</button>
-        </div>
-      `;
-    }).join('');
+    document.getElementById('spd-pegawai-container').innerHTML = barisPegawai.map((nama, i) => `
+      <div class="pegawai-row">
+        <select onchange="barisPegawai[${i}] = this.value">
+          <option value="">-- Pilih Pegawai ${i + 1} --</option>
+          ${DAFTAR_PEGAWAI.map(p => `<option value="${p}" ${nama === p ? 'selected' : ''}>${p}</option>`).join('')}
+        </select>
+        <input type="text" readonly value="000.1.2.3/${pad2(startUrut + i)}/bappeda/${thn}" style="font-size:11px; text-align:center;">
+        <button type="button" class="btn btn-sm btn-danger" onclick="hapusBarisPegawai(${i})" title="Hapus">×</button>
+      </div>`).join('');
   }
 
-  function tambahBarisPegawai() {
-    barisPegawai.push('');
-    renderBarisPegawai();
-  }
-
-  function hapusBarisPegawai(idx) {
-    if (barisPegawai.length === 1) return;
-    barisPegawai.splice(idx, 1);
-    renderBarisPegawai();
-  }
+  function tambahBarisPegawai() { barisPegawai.push(''); renderBarisPegawai(); }
+  function hapusBarisPegawai(idx) { if (barisPegawai.length === 1) return; barisPegawai.splice(idx, 1); renderBarisPegawai(); }
 
   function renderSPD() {
     renderBarisPegawai();
-    const tbody = document.getElementById('tbody-spd');
-    tbody.innerHTML = dataSPD.slice().map(d => `
-      <tr>
-        <td><b>${pad2(d.urut)}</b></td>
-        <td>${d.nama}</td>
-        <td><span class="badge">${d.nomorSPD}</span></td>
-        <td style="white-space:nowrap;">${d.tgl || '-'}</td>
-        <td style="white-space:nowrap;">${d.lama}</td>
-        <td>${d.maksud}</td>
-        <td>${d.tujuan}</td>
-      </tr>
+    document.getElementById('tbody-spd').innerHTML = dataSPD.slice().map(d => `
+      <tr><td><b>${pad2(d.urut)}</b></td><td>${d.nama}</td><td><span class="badge">${d.nomorSPD}</span></td><td style="white-space:nowrap;">${d.tgl || '-'}</td><td style="white-space:nowrap;">${d.lama}</td><td>${d.maksud}</td><td>${d.tujuan}</td></tr>
     `).join('') || '<tr><td colspan="7" class="empty-state">Belum ada data penomoran SPD</td></tr>';
     updateStats();
   }
@@ -1735,23 +1271,15 @@ Bappeda Litbang Kab. Kolaka Timur
     const maksud = document.getElementById('spd-maksud').value.trim();
     const tgl = document.getElementById('spd-tgl').value || null;
     const thn = tgl ? tgl.split('-')[0] : TAHUN;
-
     if (!namaValid.length || !lama || lama.includes('tidak valid') || !tujuan || !maksud) {
       return alert('Minimal 1 pegawai dipilih, tanggal berangkat/kembali valid, tujuan dipilih, dan maksud wajib diisi!');
     }
-
     const rowsBaru = namaValid.map((nama, i) => {
       const urut = dataSPD.length + 1 + i;
-      return {
-        urut,
-        nomor_spd: `000.1.2.3/${pad2(urut)}/bappeda/${thn}`,
-        nama, tgl, lama, tujuan, maksud
-      };
+      return { urut, nomor_spd: `000.1.2.3/${pad2(urut)}/bappeda/${thn}`, nama, tgl, lama, tujuan, maksud };
     });
-
     const { error } = await sb.from('popado_spd').insert(rowsBaru);
     if (error) return alert('Gagal menyimpan ke Supabase: ' + error.message);
-
     barisPegawai = [''];
     document.getElementById('spd-tujuan').value = '';
     document.getElementById('spd-maksud').value = '';
@@ -1759,7 +1287,6 @@ Bappeda Litbang Kab. Kolaka Timur
     await muatDataCloud();
   }
 
-  // Aktifkan Realtime agar semua ruangan otomatis update tanpa refresh
   function mulaiRealtimePopado() {
     sb.channel('popado-realtime')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'popado_surat_masuk' }, () => muatDataCloud())
@@ -1769,7 +1296,6 @@ Bappeda Litbang Kab. Kolaka Timur
       .subscribe();
   }
 
-  // Jalankan render awal & muat data cloud
   hitungLamaPerjalananSPT();
   hitungLamaPerjalanan();
   muatDataCloud();
