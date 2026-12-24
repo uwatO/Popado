@@ -18,6 +18,7 @@
       --accent: #0f766e;
       --success: #16a34a;
       --danger: #dc2626;
+      --warning: #d97706;
       --bg: #cbd5e1;
       --card: #f1f5f9;
       --text: #0f172a;
@@ -220,7 +221,7 @@
     .btn:hover { filter: brightness(0.95); }
     .btn:active { transform: translateY(1px); }
     .btn-sm {
-      padding: 5px 12px;
+      padding: 5px 10px;
       font-size: 11px;
       width: auto;
       margin: 0;
@@ -237,6 +238,10 @@
       box-shadow: none;
     }
     .btn-outline:hover { background: #bae6fd; }
+    .btn-warning {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      box-shadow: 0 3px 10px rgba(217, 119, 6, 0.2);
+    }
     .btn-danger {
       background: linear-gradient(135deg, #ef4444, #dc2626);
       box-shadow: 0 3px 10px rgba(220, 38, 38, 0.2);
@@ -503,8 +508,9 @@
   <div id="tab-masuk" class="container active">
     <div class="card">
       <div class="card-header">
-        <h2>Input Surat Masuk</h2>
+        <h2 id="sm-form-title">Input Surat Masuk</h2>
       </div>
+      <input type="hidden" id="sm-edit-id" value="">
       <div class="row-2">
         <div class="form-group">
           <label>Nomor Agenda (Otomatis)</label>
@@ -549,7 +555,7 @@
       </div>
 
       <div class="form-group">
-        <label>Diteruskan Kepada (Disposisi)</label>
+        <label>Diteruskan Kepada (Opsional jika tanpa lampiran)</label>
         <textarea id="sm-diteruskan" rows="2" readonly placeholder="Belum dipilih — klik tombol di bawah"></textarea>
         <button type="button" class="btn btn-outline" onclick="bukaModalDisposisi()">+ Pilih Tujuan Disposisi</button>
       </div>
@@ -560,16 +566,17 @@
       </div>
 
       <div class="form-group">
-        <label>Catatan Penerusan</label>
+        <label>Catatan Penerusan (Opsional jika tanpa lampiran)</label>
         <textarea id="sm-catatan" rows="2" placeholder="Tulis arahan/catatan disposisi..."></textarea>
       </div>
 
       <div class="form-group">
-        <label>Lampiran Surat (Foto Kamera / Pilih File)</label>
+        <label>Lampiran Surat (Foto Kamera / Pilih File PDF/Gambar)</label>
         <input type="file" id="sm-lampiran" accept="image/*,.pdf" capture="environment">
       </div>
 
-      <button class="btn" onclick="simpanSuratMasuk()">Simpan Surat Masuk</button>
+      <button class="btn" id="sm-btn-simpan" onclick="simpanSuratMasuk()">Simpan Surat Masuk</button>
+      <button type="button" class="btn btn-outline" id="sm-btn-batal" style="display:none;" onclick="batalEditMasuk()">Batal Edit</button>
     </div>
 
     <div class="card">
@@ -580,10 +587,10 @@
         <table>
           <thead>
             <tr>
-              <th style="width:90px;">Agenda</th>
+              <th style="width:110px;">Agenda</th>
               <th>Detail Surat Masuk</th>
               <th>Disposisi &amp; Catatan</th>
-              <th style="width:90px; text-align:center;">Aksi</th>
+              <th style="width:95px; text-align:center;">Aksi</th>
             </tr>
           </thead>
           <tbody id="tbody-masuk"></tbody>
@@ -596,8 +603,9 @@
   <div id="tab-keluar" class="container">
     <div class="card">
       <div class="card-header">
-        <h2>Input Surat Keluar</h2>
+        <h2 id="sk-form-title">Input Surat Keluar</h2>
       </div>
+      <input type="hidden" id="sk-edit-id" value="">
       <div class="form-group">
         <label>Kode Klasifikasi (PMDN 83/2022 atau ketik manual)</label>
         <input type="text" id="sk-kode" list="list-pmdn83" placeholder="Ketik / pilih kode, misal: 000.1.2.3" oninput="previewNomorKeluar()">
@@ -648,7 +656,8 @@
         <textarea id="sk-perihal" rows="3" placeholder="Tulis perihal surat keluar..."></textarea>
       </div>
 
-      <button class="btn" onclick="simpanSuratKeluar()">Simpan &amp; Ambil Nomor</button>
+      <button class="btn" id="sk-btn-simpan" onclick="simpanSuratKeluar()">Simpan &amp; Ambil Nomor</button>
+      <button type="button" class="btn btn-outline" id="sk-btn-batal" style="display:none;" onclick="batalEditKeluar()">Batal Edit</button>
     </div>
 
     <div class="card">
@@ -664,6 +673,7 @@
               <th>Tanggal Surat</th>
               <th>Kode</th>
               <th>Perihal</th>
+              <th style="width:90px; text-align:center;">Aksi</th>
             </tr>
           </thead>
           <tbody id="tbody-keluar"></tbody>
@@ -676,9 +686,10 @@
   <div id="tab-spt" class="container">
     <div class="card">
       <div class="card-header">
-        <h2>Input Penomoran SPT</h2>
+        <h2 id="spt-form-title">Input Penomoran SPT</h2>
         <button class="btn btn-sm" type="button" onclick="tambahBarisPegawaiSPT()">+ Tambah Pegawai</button>
       </div>
+      <input type="hidden" id="spt-edit-id" value="">
 
       <div class="form-group">
         <label>Nomor SPT (Otomatis)</label>
@@ -721,7 +732,8 @@
         <textarea id="spt-maksud" rows="2" placeholder="Tulis maksud penugasan SPT..."></textarea>
       </div>
 
-      <button class="btn" onclick="simpanSPT()">Simpan Penomoran SPT</button>
+      <button class="btn" id="spt-btn-simpan" onclick="simpanSPT()">Simpan Penomoran SPT</button>
+      <button type="button" class="btn btn-outline" id="spt-btn-batal" style="display:none;" onclick="batalEditSPT()">Batal Edit</button>
     </div>
 
     <div class="card">
@@ -739,6 +751,7 @@
               <th>Lama</th>
               <th>Tujuan</th>
               <th>Maksud / Untuk</th>
+              <th style="width:90px; text-align:center;">Aksi</th>
             </tr>
           </thead>
           <tbody id="tbody-spt"></tbody>
@@ -751,9 +764,10 @@
   <div id="tab-spd" class="container">
     <div class="card">
       <div class="card-header">
-        <h2>Input Penomoran SPD</h2>
+        <h2 id="spd-form-title">Input Penomoran SPD</h2>
         <button class="btn btn-sm" type="button" onclick="tambahBarisPegawai()">+ Tambah Pegawai</button>
       </div>
+      <input type="hidden" id="spd-edit-id" value="">
 
       <div class="form-group">
         <label>Daftar Pegawai dalam SPT &amp; Nomor SPD Otomatis</label>
@@ -791,7 +805,8 @@
         <textarea id="spd-maksud" rows="2" placeholder="Tulis maksud perjalanan dinas..."></textarea>
       </div>
 
-      <button class="btn" onclick="simpanSPD()">Simpan Penomoran SPD</button>
+      <button class="btn" id="spd-btn-simpan" onclick="simpanSPD()">Simpan Penomoran SPD</button>
+      <button type="button" class="btn btn-outline" id="spd-btn-batal" style="display:none;" onclick="batalEditSPD()">Batal Edit</button>
     </div>
 
     <div class="card">
@@ -809,6 +824,7 @@
               <th>Lama</th>
               <th>Maksud Perjalanan</th>
               <th>Tujuan</th>
+              <th style="width:90px; text-align:center;">Aksi</th>
             </tr>
           </thead>
           <tbody id="tbody-spd"></tbody>
@@ -850,6 +866,29 @@
     txt.textContent = text;
   }
 
+  // === 1. HELPER FORMAT TANGGAL (Contoh: 12 Desember 2026) ===
+  const NAMA_BULAN_INDO = [
+    'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+    'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+  ];
+
+  function formatTanggalIndo(dateStr) {
+    if (!dateStr) return '-';
+    const str = String(dateStr).trim();
+    const m = str.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (m) {
+      const y = parseInt(m[1], 10);
+      const mo = parseInt(m[2], 10) - 1;
+      const d = parseInt(m[3], 10);
+      if (mo >= 0 && mo <= 11) {
+        return `${d} ${NAMA_BULAN_INDO[mo]} ${y}`;
+      }
+    }
+    const dt = new Date(str);
+    if (isNaN(dt.getTime())) return str;
+    return `${dt.getDate()} ${NAMA_BULAN_INDO[dt.getMonth()]} ${dt.getFullYear()}`;
+  }
+
   const now = new Date();
   const TAHUN = now.getFullYear();
   const today = now.toISOString().split('T')[0];
@@ -858,6 +897,7 @@
     weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
   });
 
+  // === 4. SUSUNAN PEGAWAI (Kelompok Jabatan -> Pangkat/Golongan -> NIP) ===
   const DAFTAR_PEGAWAI = [
     "Ferry Armeinus, S.T., M.Eng.Sc.",
     "Made Sudiarta, S.P., M.P.",
@@ -898,6 +938,18 @@
     "Elvina, S.IP.",
     "Ida Auliana"
   ];
+
+  // Urutkan array nama pegawai sesuai indeks resmi Kelompok Jabatan -> Pangkat/Golongan -> NIP
+  function urutkanNamaPegawai(arrNama) {
+    return [...arrNama].sort((a, b) => {
+      const idxA = DAFTAR_PEGAWAI.indexOf(a);
+      const idxB = DAFTAR_PEGAWAI.indexOf(b);
+      if (idxA === -1 && idxB === -1) return String(a).localeCompare(String(b));
+      if (idxA === -1) return 1;
+      if (idxB === -1) return -1;
+      return idxA - idxB;
+    });
+  }
 
   const DAFTAR_TUJUAN_HTML = `
     <option value="">-- Pilih Tempat Tujuan --</option>
@@ -981,6 +1033,9 @@
   let barisPegawaiSPT = [''];
   let barisPegawai = [''];
 
+  // Penyimpanan lampiran surat masuk di memori lokal browser (fallback jika kolom Supabase belum ada)
+  const cacheLampiran = {};
+
   document.getElementById('tahun-aktif').textContent = 'Tahun Anggaran ' + TAHUN;
   ['sm-tgl-terima', 'sm-tgl-surat', 'sm-tgl-teruskan', 'sk-tgl',
    'spt-tgl', 'spt-tgl-berangkat', 'spt-tgl-kembali',
@@ -1004,6 +1059,15 @@
 
   function pad2(n) { return String(n).padStart(2, '0'); }
 
+  function bacaFileKeDataURL(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
   async function muatDataCloud() {
     try {
       const [sm, sk, spt, spd] = await Promise.all([
@@ -1021,18 +1085,24 @@
       }
 
       if (sm.data) dataMasuk = sm.data.map(r => ({
+        id: r.id,
         agenda: r.agenda, tglTerima: r.tgl_terima, tglSurat: r.tgl_surat,
         nomor: r.nomor, perihal: r.perihal, asal: r.asal, sifat: r.sifat,
-        diteruskan: r.diteruskan, tglTeruskan: r.tgl_teruskan, catatan: r.catatan
+        diteruskan: r.diteruskan, tglTeruskan: r.tgl_teruskan, catatan: r.catatan,
+        lampiranUrl: r.lampiran_url || cacheLampiran[r.agenda] || ''
       }));
       if (sk.data) dataKeluar = sk.data.map(r => ({
+        id: r.id,
         urut: r.urut, kode: r.kode, tgl: r.tgl, perihal: r.perihal, nomorSurat: r.nomor_surat
       }));
       if (spt.data) dataSPT = spt.data.map(r => ({
-        urut: r.urut, nomorSPT: r.nomor_spt, tgl: r.tgl, pegawai: r.pegawai || [],
+        id: r.id,
+        urut: r.urut, nomorSPT: r.nomor_spt, tgl: r.tgl,
+        pegawai: urutkanNamaPegawai(r.pegawai || []),
         lama: r.lama, tujuan: r.tujuan, maksud: r.maksud
       }));
       if (spd.data) dataSPD = spd.data.map(r => ({
+        id: r.id,
         urut: r.urut, nomorSPD: r.nomor_spd, nama: r.nama, tgl: r.tgl,
         lama: r.lama, tujuan: r.tujuan, maksud: r.maksud
       }));
@@ -1048,7 +1118,13 @@
     }
   }
 
-  function bukaModalDisposisi() { document.getElementById('modal-disposisi').classList.add('show'); }
+  function bukaModalDisposisi() {
+    const dipilihSekarang = (document.getElementById('sm-diteruskan').value || '').split(',').map(s => s.trim());
+    document.querySelectorAll('#modal-disposisi-list input').forEach(c => {
+      c.checked = dipilihSekarang.includes(c.value);
+    });
+    document.getElementById('modal-disposisi').classList.add('show');
+  }
   function tutupModalDisposisi() { document.getElementById('modal-disposisi').classList.remove('show'); }
   function terapkanDisposisi() {
     const dipilih = Array.from(document.querySelectorAll('#modal-disposisi-list input:checked'))
@@ -1057,35 +1133,43 @@
     tutupModalDisposisi();
   }
 
+  // ==================== SURAT MASUK ====================
   function renderMasuk() {
-    document.getElementById('sm-agenda').value = dataMasuk.length + 1;
+    const editId = document.getElementById('sm-edit-id').value;
+    if (!editId) {
+      document.getElementById('sm-agenda').value = dataMasuk.length + 1;
+    }
     const tbody = document.getElementById('tbody-masuk');
     tbody.innerHTML = dataMasuk.slice().reverse().map((d, revIdx) => {
       const idx = dataMasuk.length - 1 - revIdx;
       const sifatClass = (d.sifat === 'Penting' || d.sifat === 'Segera' || d.sifat === 'Sangat Segera') ? 'badge-penting' : 'badge-sifat';
+      const adaLampiran = Boolean(d.lampiranUrl);
       return `
       <tr>
         <td style="white-space:nowrap;">
           <b style="font-size:14px; color:#0c4a6e;">#${d.agenda}</b><br>
-          <span style="color:#64748b; font-size:11px;">${d.tglTerima || '-'}</span>
+          <span style="color:#64748b; font-size:11px;">${formatTanggalIndo(d.tglTerima)}</span>
+          ${adaLampiran ? '<br><span class="badge badge-dd" style="margin-top:4px;font-size:10px;">Ada Lampiran</span>' : ''}
         </td>
         <td>
           <div style="margin-bottom:4px;">
             <span class="badge ${sifatClass}" style="margin-right:4px;">${d.sifat || 'Biasa'}</span>
             <b>${d.nomor}</b>
-            <span style="color:#64748b; font-size:11px;">(${d.tglSurat || '-'})</span>
+            <span style="color:#64748b; font-size:11px;">(${formatTanggalIndo(d.tglSurat)})</span>
           </div>
           <div style="font-weight:600; color:#0f172a; margin-bottom:2px;">${d.perihal || '-'}</div>
           <div style="color:#475569; font-size:11px;">Dari: <b>${d.asal}</b></div>
         </td>
         <td>
           <div style="font-weight:600; color:#1e293b; font-size:11px; margin-bottom:2px;">${d.diteruskan || '-'}</div>
-          <div style="color:#64748b; font-size:11px;">${d.tglTeruskan ? `Tgl: ${d.tglTeruskan} • ` : ''}${d.catatan || '-'}</div>
+          <div style="color:#64748b; font-size:11px;">${d.tglTeruskan ? `Tgl: ${formatTanggalIndo(d.tglTeruskan)} • ` : ''}${d.catatan || '-'}</div>
         </td>
         <td style="text-align:center;">
           <div class="aksi-group">
             <button type="button" class="btn btn-sm btn-print" onclick="printDisposisi(${idx})">Print</button>
             <button type="button" class="btn btn-sm btn-wa" onclick="kirimWaDisposisi(${idx})">Kirim WA</button>
+            <button type="button" class="btn btn-sm btn-warning" onclick="editSuratMasuk(${idx})">Edit</button>
+            <button type="button" class="btn btn-sm btn-danger" onclick="hapusSuratMasuk(${idx})">Hapus</button>
           </div>
         </td>
       </tr>`;
@@ -1093,10 +1177,53 @@
     updateStats();
   }
 
+  function editSuratMasuk(idx) {
+    const d = dataMasuk[idx];
+    if (!d) return;
+    document.getElementById('sm-edit-id').value = d.id || d.agenda;
+    document.getElementById('sm-agenda').value = d.agenda;
+    document.getElementById('sm-sifat').value = d.sifat || 'Biasa';
+    document.getElementById('sm-tgl-terima').value = d.tglTerima || today;
+    document.getElementById('sm-tgl-surat').value = d.tglSurat || today;
+    document.getElementById('sm-nomor').value = d.nomor || '';
+    document.getElementById('sm-perihal').value = d.perihal || '';
+    document.getElementById('sm-asal').value = d.asal || '';
+    document.getElementById('sm-diteruskan').value = d.diteruskan || '';
+    document.getElementById('sm-tgl-teruskan').value = d.tglTeruskan || today;
+    document.getElementById('sm-catatan').value = d.catatan || '';
+    document.getElementById('sm-form-title').textContent = `Edit Surat Masuk (#${d.agenda})`;
+    document.getElementById('sm-btn-simpan').textContent = 'Update Surat Masuk';
+    document.getElementById('sm-btn-batal').style.display = 'block';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function batalEditMasuk() {
+    document.getElementById('sm-edit-id').value = '';
+    ['sm-nomor','sm-perihal','sm-asal','sm-diteruskan','sm-catatan','sm-lampiran'].forEach(id => document.getElementById(id).value = '');
+    document.querySelectorAll('#modal-disposisi-list input').forEach(c => c.checked = false);
+    document.getElementById('sm-form-title').textContent = 'Input Surat Masuk';
+    document.getElementById('sm-btn-simpan').textContent = 'Simpan Surat Masuk';
+    document.getElementById('sm-btn-batal').style.display = 'none';
+    document.getElementById('sm-agenda').value = dataMasuk.length + 1;
+  }
+
+  async function hapusSuratMasuk(idx) {
+    const d = dataMasuk[idx];
+    if (!d) return;
+    if (!confirm(`Yakin ingin menghapus Surat Masuk #${d.agenda} (${d.nomor})?`)) return;
+    const query = d.id
+      ? sb.from('popado_surat_masuk').delete().eq('id', d.id)
+      : sb.from('popado_surat_masuk').delete().eq('agenda', d.agenda);
+    const { error } = await query;
+    if (error) return alert('Gagal menghapus Surat Masuk: ' + error.message);
+    delete cacheLampiran[d.agenda];
+    await muatDataCloud();
+  }
+
   function kirimWaDisposisi(idx) {
     const d = dataMasuk[idx];
     if (!d) return;
-    const pesan = `*DISPOSISI SURAT MASUK*\nBappeda Litbang Kab. Kolaka Timur\n\n*No. Agenda:* ${d.agenda}\n*Tgl Terima:* ${d.tglTerima}\n*Asal Surat:* ${d.asal}\n*Nomor Surat:* ${d.nomor}\n*Tgl Surat:* ${d.tglSurat}\n*Perihal:* ${d.perihal || '-'}\n*Sifat:* ${d.sifat}\n\n*Diteruskan Kepada:* ${d.diteruskan || '-'}\n*Tgl Penerusan:* ${d.tglTeruskan || '-'}\n*Catatan:* ${d.catatan || '-'}`;
+    const pesan = `*DISPOSISI SURAT MASUK*\nBappeda Litbang Kab. Kolaka Timur\n\n*No. Agenda:* ${d.agenda}\n*Tgl Terima:* ${formatTanggalIndo(d.tglTerima)}\n*Asal Surat:* ${d.asal}\n*Nomor Surat:* ${d.nomor}\n*Tgl Surat:* ${formatTanggalIndo(d.tglSurat)}\n*Perihal:* ${d.perihal || '-'}\n*Sifat:* ${d.sifat}\n\n*Diteruskan Kepada:* ${d.diteruskan || '-'}\n*Tgl Penerusan:* ${formatTanggalIndo(d.tglTeruskan)}\n*Catatan:* ${d.catatan || '-'}`;
     window.open('https://web.whatsapp.com/send?text=' + encodeURIComponent(pesan), '_blank');
   }
 
@@ -1114,8 +1241,24 @@
     ];
     const listTujuan = (d.diteruskan || '').split(',').map(s => s.trim().toUpperCase());
     const checklistHtml = daftarJabatan.map(j => `<div style="margin-bottom:4px; font-size:11px;">${listTujuan.includes(j.toUpperCase()) ? '&#9745;' : '&#9744;'} &nbsp;${j}</div>`).join('');
-    const win = window.open('', '_blank', 'width=800,height=650');
-    win.document.write(`<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><title>Lembar Disposisi - Agenda ${d.agenda}</title><style>@page{size:215mm 165mm;margin:10mm;}body{font-family:Tahoma,Arial,sans-serif;font-size:11px;color:#000;margin:0;}.kop{text-align:center;border-bottom:2px solid #000;padding-bottom:6px;margin-bottom:8px;}.kop h3{margin:0;font-size:13px;}.kop p{margin:2px 0 0;font-size:10px;}.judul{text-align:center;font-weight:bold;font-size:13px;margin:8px 0;text-decoration:underline;}table{width:100%;border-collapse:collapse;}td{border:1px solid #000;padding:5px 8px;vertical-align:top;}.label{font-weight:bold;}</style></head><body onload="window.print();"><div class="kop"><h3>PEMERINTAH KABUPATEN KOLAKA TIMUR</h3><h3>BAPPEDA, PENELITIAN DAN PENGEMBANGAN</h3><p>Tirawuta, Kabupaten Kolaka Timur, Provinsi Sulawesi Tenggara</p></div><div class="judul">LEMBAR DISPOSISI</div><table><tr><td width="50%"><span class="label">Surat dari :</span><br>${d.asal}</td><td width="50%"><span class="label">Diterima Tanggal :</span> ${d.tglTerima}<br><span class="label">No. Agenda :</span> ${d.agenda}</td></tr><tr><td><span class="label">No. Surat :</span> ${d.nomor}<br><span class="label">Tgl. Surat :</span> ${d.tglSurat}</td><td><span class="label">Sifat :</span> ${d.sifat}<br><span class="label">Tgl. Diteruskan :</span> ${d.tglTeruskan || '-'}</td></tr><tr><td colspan="2"><span class="label">Perihal :</span><br>${d.perihal || '-'}</td></tr><tr><td width="55%"><span class="label">Diteruskan kepada Yth :</span><br><br>${checklistHtml}</td><td width="45%"><span class="label">Catatan / Arahan Pimpinan :</span><br><br>${d.catatan || '-'}</td></tr></table><div style="margin-top:14px;display:flex;justify-content:flex-end;"><div style="text-align:center;width:200px;">Tirawuta, ${d.tglTeruskan || d.tglTerima}<br><b>KEPALA BAPPEDA LITBANG</b><br><br><br><br>_________________________</div></div></body></html>`);
+
+    // Lampiran hanya ditambahkan ke halaman cetak jika ada file yang diupload
+    let halamanLampiran = '';
+    if (d.lampiranUrl) {
+      const isPdf = d.lampiranUrl.startsWith('data:application/pdf') || d.lampiranUrl.toLowerCase().includes('.pdf');
+      halamanLampiran = `
+        <div class="page-break">
+          <div style="text-align:center; font-weight:bold; font-size:12px; margin-bottom:8px;">LAMPIRAN SURAT MASUK (AGENDA #${d.agenda})</div>
+          ${isPdf
+            ? `<iframe src="${d.lampiranUrl}" style="width:100%; height:92vh; border:none;"></iframe>`
+            : `<img src="${d.lampiranUrl}" style="max-width:100%; max-height:92vh; display:block; margin:0 auto; object-fit:contain;">`
+          }
+        </div>
+      `;
+    }
+
+    const win = window.open('', '_blank', 'width=850,height=700');
+    win.document.write(`<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><title>Lembar Disposisi - Agenda ${d.agenda}</title><style>@page{size:215mm 165mm;margin:10mm;}body{font-family:Tahoma,Arial,sans-serif;font-size:11px;color:#000;margin:0;}.kop{text-align:center;border-bottom:2px solid #000;padding-bottom:6px;margin-bottom:8px;}.kop h3{margin:0;font-size:13px;}.kop p{margin:2px 0 0;font-size:10px;}.judul{text-align:center;font-weight:bold;font-size:13px;margin:8px 0;text-decoration:underline;}table{width:100%;border-collapse:collapse;}td{border:1px solid #000;padding:5px 8px;vertical-align:top;}.label{font-weight:bold;}.page-break{page-break-before:always;padding-top:6px;}</style></head><body onload="window.print();"><div class="kop"><h3>PEMERINTAH KABUPATEN KOLAKA TIMUR</h3><h3>BAPPEDA, PENELITIAN DAN PENGEMBANGAN</h3><p>Tirawuta, Kabupaten Kolaka Timur, Provinsi Sulawesi Tenggara</p></div><div class="judul">LEMBAR DISPOSISI</div><table><tr><td width="50%"><span class="label">Surat dari :</span><br>${d.asal}</td><td width="50%"><span class="label">Diterima Tanggal :</span> ${formatTanggalIndo(d.tglTerima)}<br><span class="label">No. Agenda :</span> ${d.agenda}</td></tr><tr><td><span class="label">No. Surat :</span> ${d.nomor}<br><span class="label">Tgl. Surat :</span> ${formatTanggalIndo(d.tglSurat)}</td><td><span class="label">Sifat :</span> ${d.sifat}<br><span class="label">Tgl. Diteruskan :</span> ${formatTanggalIndo(d.tglTeruskan)}</td></tr><tr><td colspan="2"><span class="label">Perihal :</span><br>${d.perihal || '-'}</td></tr><tr><td width="55%"><span class="label">Diteruskan kepada Yth :</span><br><br>${checklistHtml}</td><td width="45%"><span class="label">Catatan / Arahan Pimpinan :</span><br><br>${d.catatan || '-'}</td></tr></table><div style="margin-top:14px;display:flex;justify-content:flex-end;"><div style="text-align:center;width:220px;">Tirawuta, ${formatTanggalIndo(d.tglTeruskan || d.tglTerima)}<br><b>KEPALA BAPPEDA LITBANG</b><br><br><br><br>_________________________</div></div>${halamanLampiran}</body></html>`);
     win.document.close();
   }
 
@@ -1123,26 +1266,54 @@
     const nomor = document.getElementById('sm-nomor').value.trim();
     const perihal = document.getElementById('sm-perihal').value.trim();
     const asal = document.getElementById('sm-asal').value.trim();
+    const diteruskan = document.getElementById('sm-diteruskan').value.trim();
+    const catatan = document.getElementById('sm-catatan').value.trim();
+    const editId = document.getElementById('sm-edit-id').value;
+    const agendaVal = editId ? parseInt(document.getElementById('sm-agenda').value, 10) : (dataMasuk.length + 1);
+
     if (!nomor || !perihal || !asal) return alert('Nomor Surat, Perihal, dan Asal Surat wajib diisi!');
-    const { error } = await sb.from('popado_surat_masuk').insert([{
-      agenda: dataMasuk.length + 1,
+
+    // Baca file lampiran jika ada file yang dipilih
+    const fileInput = document.getElementById('sm-lampiran');
+    let lampiranUrl = cacheLampiran[agendaVal] || '';
+    const hasNewFile = fileInput && fileInput.files && fileInput.files.length > 0;
+    if (hasNewFile) {
+      lampiranUrl = await bacaFileKeDataURL(fileInput.files[0]);
+      cacheLampiran[agendaVal] = lampiranUrl;
+    }
+
+    // Validasi: jika ADA file yang diupload, tetap boleh diisi/dikelola; jika TIDAK ADA file, diteruskan & catatan tidak wajib
+    const payload = {
+      agenda: agendaVal,
       tgl_terima: document.getElementById('sm-tgl-terima').value || null,
       tgl_surat: document.getElementById('sm-tgl-surat').value || null,
       nomor, perihal, asal,
       sifat: document.getElementById('sm-sifat').value,
-      diteruskan: document.getElementById('sm-diteruskan').value.trim(),
+      diteruskan,
       tgl_teruskan: document.getElementById('sm-tgl-teruskan').value || null,
-      catatan: document.getElementById('sm-catatan').value.trim()
-    }]);
-    if (error) return alert('Gagal menyimpan ke Supabase: ' + error.message);
-    ['sm-nomor','sm-perihal','sm-asal','sm-diteruskan','sm-catatan','sm-lampiran'].forEach(id => document.getElementById(id).value = '');
-    document.querySelectorAll('#modal-disposisi-list input').forEach(c => c.checked = false);
+      catatan
+    };
+
+    let res;
+    if (editId) {
+      const existing = dataMasuk.find(x => String(x.id || x.agenda) === String(editId));
+      res = (existing && existing.id)
+        ? await sb.from('popado_surat_masuk').update(payload).eq('id', existing.id)
+        : await sb.from('popado_surat_masuk').update(payload).eq('agenda', agendaVal);
+    } else {
+      res = await sb.from('popado_surat_masuk').insert([payload]);
+    }
+    if (res.error) return alert('Gagal menyimpan ke Supabase: ' + res.error.message);
+
+    batalEditMasuk();
     await muatDataCloud();
   }
 
+  // ==================== SURAT KELUAR ====================
   function previewNomorKeluar() {
+    const editId = document.getElementById('sk-edit-id').value;
     const kode = document.getElementById('sk-kode').value.trim() || '[kode]';
-    const urut = pad2(dataKeluar.length + 1);
+    const urut = editId ? document.getElementById('sk-urut').value : pad2(dataKeluar.length + 1);
     const tgl = document.getElementById('sk-tgl').value;
     const thn = tgl ? tgl.split('-')[0] : TAHUN;
     document.getElementById('sk-urut').value = urut;
@@ -1151,25 +1322,88 @@
 
   function renderKeluar() {
     previewNomorKeluar();
-    document.getElementById('tbody-keluar').innerHTML = dataKeluar.slice().reverse().map(d => `
-      <tr><td><b>${pad2(d.urut)}</b></td><td><span class="badge">${d.nomorSurat}</span></td><td style="white-space:nowrap;">${d.tgl || '-'}</td><td>${d.kode}</td><td>${d.perihal}</td></tr>
-    `).join('') || '<tr><td colspan="5" class="empty-state">Belum ada data surat keluar</td></tr>';
+    document.getElementById('tbody-keluar').innerHTML = dataKeluar.slice().reverse().map((d, revIdx) => {
+      const idx = dataKeluar.length - 1 - revIdx;
+      return `
+      <tr>
+        <td><b>${pad2(d.urut)}</b></td>
+        <td><span class="badge">${d.nomorSurat}</span></td>
+        <td style="white-space:nowrap;">${formatTanggalIndo(d.tgl)}</td>
+        <td>${d.kode}</td>
+        <td>${d.perihal}</td>
+        <td style="text-align:center;">
+          <div class="aksi-group">
+            <button type="button" class="btn btn-sm btn-warning" onclick="editSuratKeluar(${idx})">Edit</button>
+            <button type="button" class="btn btn-sm btn-danger" onclick="hapusSuratKeluar(${idx})">Hapus</button>
+          </div>
+        </td>
+      </tr>`;
+    }).join('') || '<tr><td colspan="6" class="empty-state">Belum ada data surat keluar</td></tr>';
     updateStats();
+  }
+
+  function editSuratKeluar(idx) {
+    const d = dataKeluar[idx];
+    if (!d) return;
+    document.getElementById('sk-edit-id').value = d.id || d.urut;
+    document.getElementById('sk-kode').value = d.kode || '';
+    document.getElementById('sk-urut').value = pad2(d.urut);
+    document.getElementById('sk-tgl').value = d.tgl || today;
+    document.getElementById('sk-perihal').value = d.perihal || '';
+    document.getElementById('sk-form-title').textContent = `Edit Surat Keluar (#${pad2(d.urut)})`;
+    document.getElementById('sk-btn-simpan').textContent = 'Update Surat Keluar';
+    document.getElementById('sk-btn-batal').style.display = 'block';
+    previewNomorKeluar();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function batalEditKeluar() {
+    document.getElementById('sk-edit-id').value = '';
+    document.getElementById('sk-kode').value = '';
+    document.getElementById('sk-perihal').value = '';
+    document.getElementById('sk-form-title').textContent = 'Input Surat Keluar';
+    document.getElementById('sk-btn-simpan').textContent = 'Simpan & Ambil Nomor';
+    document.getElementById('sk-btn-batal').style.display = 'none';
+    previewNomorKeluar();
+  }
+
+  async function hapusSuratKeluar(idx) {
+    const d = dataKeluar[idx];
+    if (!d) return;
+    if (!confirm(`Yakin ingin menghapus Surat Keluar ${d.nomorSurat}?`)) return;
+    const query = d.id
+      ? sb.from('popado_surat_keluar').delete().eq('id', d.id)
+      : sb.from('popado_surat_keluar').delete().eq('urut', d.urut);
+    const { error } = await query;
+    if (error) return alert('Gagal menghapus Surat Keluar: ' + error.message);
+    await muatDataCloud();
   }
 
   async function simpanSuratKeluar() {
     const kode = document.getElementById('sk-kode').value.trim();
     const perihal = document.getElementById('sk-perihal').value.trim();
+    const editId = document.getElementById('sk-edit-id').value;
     if (!kode || !perihal) return alert('Kode klasifikasi dan perihal wajib diisi!');
-    const urut = dataKeluar.length + 1;
+    const urut = editId ? parseInt(document.getElementById('sk-urut').value, 10) : (dataKeluar.length + 1);
     const tgl = document.getElementById('sk-tgl').value || null;
     const thn = tgl ? tgl.split('-')[0] : TAHUN;
-    const { error } = await sb.from('popado_surat_keluar').insert([{ urut, kode, tgl, perihal, nomor_surat: `${kode}/${pad2(urut)}/bappeda/${thn}` }]);
-    if (error) return alert('Gagal menyimpan ke Supabase: ' + error.message);
-    document.getElementById('sk-perihal').value = '';
+    const payload = { urut, kode, tgl, perihal, nomor_surat: `${kode}/${pad2(urut)}/bappeda/${thn}` };
+
+    let res;
+    if (editId) {
+      const existing = dataKeluar.find(x => String(x.id || x.urut) === String(editId));
+      res = (existing && existing.id)
+        ? await sb.from('popado_surat_keluar').update(payload).eq('id', existing.id)
+        : await sb.from('popado_surat_keluar').update(payload).eq('urut', urut);
+    } else {
+      res = await sb.from('popado_surat_keluar').insert([payload]);
+    }
+    if (res.error) return alert('Gagal menyimpan ke Supabase: ' + res.error.message);
+    batalEditKeluar();
     await muatDataCloud();
   }
 
+  // ==================== PENOMORAN SPT ====================
   function getKodeJenisSPT() {
     const select = document.getElementById('spt-tujuan');
     const opt = select.options[select.selectedIndex];
@@ -1178,7 +1412,8 @@
   }
 
   function previewNomorSPT() {
-    const urut = dataSPT.length + 1;
+    const editId = document.getElementById('spt-edit-id').value;
+    const urut = editId ? parseInt(document.getElementById('spt-preview').value.split('/')[1], 10) || (dataSPT.length + 1) : (dataSPT.length + 1);
     const tgl = document.getElementById('spt-tgl').value;
     const thn = tgl ? tgl.split('-')[0] : TAHUN;
     document.getElementById('spt-preview').value = `800.1.11.1/${pad2(urut)}/${getKodeJenisSPT()}/bappeda/${thn}`;
@@ -1210,32 +1445,97 @@
   function renderSPT() {
     previewNomorSPT();
     renderBarisPegawaiSPT();
-    document.getElementById('tbody-spt').innerHTML = dataSPT.slice().reverse().map(d => `
-      <tr><td><b>${pad2(d.urut)}</b></td><td><span class="badge ${d.nomorSPT.includes('ST.DD') ? 'badge-dd' : 'badge-ld'}">${d.nomorSPT}</span></td><td style="white-space:nowrap;">${d.tgl || '-'}</td><td>${(d.pegawai || []).join('<br>')}</td><td style="white-space:nowrap;">${d.lama}</td><td>${d.tujuan}</td><td>${d.maksud}</td></tr>
-    `).join('') || '<tr><td colspan="7" class="empty-state">Belum ada data penomoran SPT</td></tr>';
+    document.getElementById('tbody-spt').innerHTML = dataSPT.slice().reverse().map((d, revIdx) => {
+      const idx = dataSPT.length - 1 - revIdx;
+      return `
+      <tr>
+        <td><b>${pad2(d.urut)}</b></td>
+        <td><span class="badge ${d.nomorSPT.includes('ST.DD') ? 'badge-dd' : 'badge-ld'}">${d.nomorSPT}</span></td>
+        <td style="white-space:nowrap;">${formatTanggalIndo(d.tgl)}</td>
+        <td>${(d.pegawai || []).join('<br>')}</td>
+        <td style="white-space:nowrap;">${d.lama}</td>
+        <td>${d.tujuan}</td>
+        <td>${d.maksud}</td>
+        <td style="text-align:center;">
+          <div class="aksi-group">
+            <button type="button" class="btn btn-sm btn-warning" onclick="editSPT(${idx})">Edit</button>
+            <button type="button" class="btn btn-sm btn-danger" onclick="hapusSPT(${idx})">Hapus</button>
+          </div>
+        </td>
+      </tr>`;
+    }).join('') || '<tr><td colspan="8" class="empty-state">Belum ada data penomoran SPT</td></tr>';
     updateStats();
   }
 
+  function editSPT(idx) {
+    const d = dataSPT[idx];
+    if (!d) return;
+    document.getElementById('spt-edit-id').value = d.id || d.urut;
+    document.getElementById('spt-preview').value = d.nomorSPT;
+    document.getElementById('spt-tgl').value = d.tgl || today;
+    barisPegawaiSPT = (d.pegawai && d.pegawai.length) ? [...d.pegawai] : [''];
+    document.getElementById('spt-lama').value = d.lama || '';
+    document.getElementById('spt-tujuan').value = d.tujuan || '';
+    document.getElementById('spt-maksud').value = d.maksud || '';
+    document.getElementById('spt-form-title').textContent = `Edit Penomoran SPT (#${pad2(d.urut)})`;
+    document.getElementById('spt-btn-simpan').textContent = 'Update Penomoran SPT';
+    document.getElementById('spt-btn-batal').style.display = 'block';
+    renderBarisPegawaiSPT();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function batalEditSPT() {
+    document.getElementById('spt-edit-id').value = '';
+    barisPegawaiSPT = [''];
+    document.getElementById('spt-tujuan').value = '';
+    document.getElementById('spt-maksud').value = '';
+    document.getElementById('spt-form-title').textContent = 'Input Penomoran SPT';
+    document.getElementById('spt-btn-simpan').textContent = 'Simpan Penomoran SPT';
+    document.getElementById('spt-btn-batal').style.display = 'none';
+    hitungLamaPerjalananSPT();
+    previewNomorSPT();
+    renderBarisPegawaiSPT();
+  }
+
+  async function hapusSPT(idx) {
+    const d = dataSPT[idx];
+    if (!d) return;
+    if (!confirm(`Yakin ingin menghapus SPT ${d.nomorSPT}?`)) return;
+    const query = d.id
+      ? sb.from('popado_spt').delete().eq('id', d.id)
+      : sb.from('popado_spt').delete().eq('urut', d.urut);
+    const { error } = await query;
+    if (error) return alert('Gagal menghapus SPT: ' + error.message);
+    await muatDataCloud();
+  }
+
   async function simpanSPT() {
-    const pegawaiValid = barisPegawaiSPT.map(n => n.trim()).filter(Boolean);
+    const pegawaiValid = urutkanNamaPegawai(barisPegawaiSPT.map(n => n.trim()).filter(Boolean));
     const tgl = document.getElementById('spt-tgl').value || null;
     const thn = tgl ? tgl.split('-')[0] : TAHUN;
     const lama = document.getElementById('spt-lama').value.trim();
     const tujuan = document.getElementById('spt-tujuan').value.trim();
     const maksud = document.getElementById('spt-maksud').value.trim();
+    const editId = document.getElementById('spt-edit-id').value;
+
     if (!pegawaiValid.length || !lama || lama.includes('tidak valid') || !tujuan || !maksud) {
       return alert('Minimal 1 pegawai dipilih, tanggal berangkat/kembali valid, tujuan dipilih, dan maksud SPT wajib diisi!');
     }
-    const urut = dataSPT.length + 1;
-    const { error } = await sb.from('popado_spt').insert([{ urut, nomor_spt: `800.1.11.1/${pad2(urut)}/${getKodeJenisSPT()}/bappeda/${thn}`, tgl, pegawai: pegawaiValid, lama, tujuan, maksud }]);
-    if (error) return alert('Gagal menyimpan ke Supabase: ' + error.message);
-    barisPegawaiSPT = [''];
-    document.getElementById('spt-tujuan').value = '';
-    document.getElementById('spt-maksud').value = '';
-    hitungLamaPerjalananSPT();
+
+    const existing = editId ? dataSPT.find(x => String(x.id || x.urut) === String(editId)) : null;
+    const urut = existing ? existing.urut : (dataSPT.length + 1);
+    const payload = { urut, nomor_spt: `800.1.11.1/${pad2(urut)}/${getKodeJenisSPT()}/bappeda/${thn}`, tgl, pegawai: pegawaiValid, lama, tujuan, maksud };
+
+    const res = existing
+      ? (existing.id ? await sb.from('popado_spt').update(payload).eq('id', existing.id) : await sb.from('popado_spt').update(payload).eq('urut', urut))
+      : await sb.from('popado_spt').insert([payload]);
+
+    if (res.error) return alert('Gagal menyimpan ke Supabase: ' + res.error.message);
+    batalEditSPT();
     await muatDataCloud();
   }
 
+  // ==================== PENOMORAN SPD ====================
   function hitungLamaPerjalanan() {
     const b = document.getElementById('spd-tgl-berangkat').value;
     const k = document.getElementById('spd-tgl-kembali').value;
@@ -1246,9 +1546,11 @@
   }
 
   function renderBarisPegawai() {
+    const editId = document.getElementById('spd-edit-id').value;
     const tgl = document.getElementById('spd-tgl').value;
     const thn = tgl ? tgl.split('-')[0] : TAHUN;
-    const startUrut = dataSPD.length + 1;
+    const existing = editId ? dataSPD.find(x => String(x.id || x.urut) === String(editId)) : null;
+    const startUrut = existing ? existing.urut : (dataSPD.length + 1);
     document.getElementById('spd-pegawai-container').innerHTML = barisPegawai.map((nama, i) => `
       <div class="pegawai-row">
         <select onchange="barisPegawai[${i}] = this.value">
@@ -1265,32 +1567,97 @@
 
   function renderSPD() {
     renderBarisPegawai();
-    document.getElementById('tbody-spd').innerHTML = dataSPD.slice().map(d => `
-      <tr><td><b>${pad2(d.urut)}</b></td><td>${d.nama}</td><td><span class="badge">${d.nomorSPD}</span></td><td style="white-space:nowrap;">${d.tgl || '-'}</td><td style="white-space:nowrap;">${d.lama}</td><td>${d.maksud}</td><td>${d.tujuan}</td></tr>
-    `).join('') || '<tr><td colspan="7" class="empty-state">Belum ada data penomoran SPD</td></tr>';
+    document.getElementById('tbody-spd').innerHTML = dataSPD.slice().map((d, idx) => `
+      <tr>
+        <td><b>${pad2(d.urut)}</b></td>
+        <td>${d.nama}</td>
+        <td><span class="badge">${d.nomorSPD}</span></td>
+        <td style="white-space:nowrap;">${formatTanggalIndo(d.tgl)}</td>
+        <td style="white-space:nowrap;">${d.lama}</td>
+        <td>${d.maksud}</td>
+        <td>${d.tujuan}</td>
+        <td style="text-align:center;">
+          <div class="aksi-group">
+            <button type="button" class="btn btn-sm btn-warning" onclick="editSPD(${idx})">Edit</button>
+            <button type="button" class="btn btn-sm btn-danger" onclick="hapusSPD(${idx})">Hapus</button>
+          </div>
+        </td>
+      </tr>
+    `).join('') || '<tr><td colspan="8" class="empty-state">Belum ada data penomoran SPD</td></tr>';
     updateStats();
   }
 
+  function editSPD(idx) {
+    const d = dataSPD[idx];
+    if (!d) return;
+    document.getElementById('spd-edit-id').value = d.id || d.urut;
+    barisPegawai = [d.nama];
+    document.getElementById('spd-tgl').value = d.tgl || today;
+    document.getElementById('spd-lama').value = d.lama || '';
+    document.getElementById('spd-tujuan').value = d.tujuan || '';
+    document.getElementById('spd-maksud').value = d.maksud || '';
+    document.getElementById('spd-form-title').textContent = `Edit Penomoran SPD (#${pad2(d.urut)})`;
+    document.getElementById('spd-btn-simpan').textContent = 'Update Penomoran SPD';
+    document.getElementById('spd-btn-batal').style.display = 'block';
+    renderBarisPegawai();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function batalEditSPD() {
+    document.getElementById('spd-edit-id').value = '';
+    barisPegawai = [''];
+    document.getElementById('spd-tujuan').value = '';
+    document.getElementById('spd-maksud').value = '';
+    document.getElementById('spd-form-title').textContent = 'Input Penomoran SPD';
+    document.getElementById('spd-btn-simpan').textContent = 'Simpan Penomoran SPD';
+    document.getElementById('spd-btn-batal').style.display = 'none';
+    hitungLamaPerjalanan();
+    renderBarisPegawai();
+  }
+
+  async function hapusSPD(idx) {
+    const d = dataSPD[idx];
+    if (!d) return;
+    if (!confirm(`Yakin ingin menghapus SPD ${d.nomorSPD} (${d.nama})?`)) return;
+    const query = d.id
+      ? sb.from('popado_spd').delete().eq('id', d.id)
+      : sb.from('popado_spd').delete().eq('urut', d.urut);
+    const { error } = await query;
+    if (error) return alert('Gagal menghapus SPD: ' + error.message);
+    await muatDataCloud();
+  }
+
   async function simpanSPD() {
-    const namaValid = barisPegawai.map(n => n.trim()).filter(Boolean);
+    const namaValid = urutkanNamaPegawai(barisPegawai.map(n => n.trim()).filter(Boolean));
     const lama = document.getElementById('spd-lama').value.trim();
     const tujuan = document.getElementById('spd-tujuan').value.trim();
     const maksud = document.getElementById('spd-maksud').value.trim();
     const tgl = document.getElementById('spd-tgl').value || null;
     const thn = tgl ? tgl.split('-')[0] : TAHUN;
+    const editId = document.getElementById('spd-edit-id').value;
+
     if (!namaValid.length || !lama || lama.includes('tidak valid') || !tujuan || !maksud) {
       return alert('Minimal 1 pegawai dipilih, tanggal berangkat/kembali valid, tujuan dipilih, dan maksud wajib diisi!');
     }
-    const rowsBaru = namaValid.map((nama, i) => {
-      const urut = dataSPD.length + 1 + i;
-      return { urut, nomor_spd: `000.1.2.3/${pad2(urut)}/bappeda/${thn}`, nama, tgl, lama, tujuan, maksud };
-    });
-    const { error } = await sb.from('popado_spd').insert(rowsBaru);
-    if (error) return alert('Gagal menyimpan ke Supabase: ' + error.message);
-    barisPegawai = [''];
-    document.getElementById('spd-tujuan').value = '';
-    document.getElementById('spd-maksud').value = '';
-    hitungLamaPerjalanan();
+
+    if (editId) {
+      const existing = dataSPD.find(x => String(x.id || x.urut) === String(editId));
+      const urut = existing ? existing.urut : 1;
+      const payload = { urut, nomor_spd: `000.1.2.3/${pad2(urut)}/bappeda/${thn}`, nama: namaValid[0], tgl, lama, tujuan, maksud };
+      const res = (existing && existing.id)
+        ? await sb.from('popado_spd').update(payload).eq('id', existing.id)
+        : await sb.from('popado_spd').update(payload).eq('urut', urut);
+      if (res.error) return alert('Gagal mengupdate SPD: ' + res.error.message);
+    } else {
+      const rowsBaru = namaValid.map((nama, i) => {
+        const urut = dataSPD.length + 1 + i;
+        return { urut, nomor_spd: `000.1.2.3/${pad2(urut)}/bappeda/${thn}`, nama, tgl, lama, tujuan, maksud };
+      });
+      const { error } = await sb.from('popado_spd').insert(rowsBaru);
+      if (error) return alert('Gagal menyimpan ke Supabase: ' + error.message);
+    }
+
+    batalEditSPD();
     await muatDataCloud();
   }
 
@@ -1304,14 +1671,14 @@
 
     const rowsSM = dataMasuk.map(d => ({
       'No. Agenda': d.agenda,
-      'Tgl Terima': d.tglTerima || '-',
-      'Tgl Surat': d.tglSurat || '-',
+      'Tgl Terima': formatTanggalIndo(d.tglTerima),
+      'Tgl Surat': formatTanggalIndo(d.tglSurat),
       'Nomor Surat': d.nomor || '-',
       'Sifat': d.sifat || '-',
       'Asal Surat': d.asal || '-',
       'Perihal': d.perihal || '-',
       'Disposisi': d.diteruskan || '-',
-      'Tgl Diteruskan': d.tglTeruskan || '-',
+      'Tgl Diteruskan': formatTanggalIndo(d.tglTeruskan),
       'Catatan': d.catatan || '-'
     }));
     XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rowsSM.length ? rowsSM : [{ Info: 'Belum ada data' }]), 'Surat Masuk');
@@ -1319,7 +1686,7 @@
     const rowsSK = dataKeluar.map(d => ({
       'No. Urut': pad2(d.urut),
       'Nomor Surat': d.nomorSurat || '-',
-      'Tanggal Surat': d.tgl || '-',
+      'Tanggal Surat': formatTanggalIndo(d.tgl),
       'Kode Klasifikasi': d.kode || '-',
       'Perihal': d.perihal || '-'
     }));
@@ -1328,7 +1695,7 @@
     const rowsSPT = dataSPT.map(d => ({
       'No': pad2(d.urut),
       'Nomor SPT': d.nomorSPT || '-',
-      'Tgl SPT': d.tgl || '-',
+      'Tgl SPT': formatTanggalIndo(d.tgl),
       'Pegawai Ditugaskan': (d.pegawai || []).join('; '),
       'Lama': d.lama || '-',
       'Tujuan': d.tujuan || '-',
@@ -1340,7 +1707,7 @@
       'No': pad2(d.urut),
       'Nama Pegawai': d.nama || '-',
       'Nomor SPD': d.nomorSPD || '-',
-      'Tgl SPD': d.tgl || '-',
+      'Tgl SPD': formatTanggalIndo(d.tgl),
       'Lama': d.lama || '-',
       'Tujuan': d.tujuan || '-',
       'Maksud Perjalanan': d.maksud || '-'
@@ -1379,7 +1746,7 @@
       doc.text(judul, 165, 28, { align: 'center' });
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(9);
-      doc.text(`Tahun Anggaran ${TAHUN}  |  Dicetak: ${today}`, 165, 33, { align: 'center' });
+      doc.text(`Tahun Anggaran ${TAHUN}  |  Dicetak: ${formatTanggalIndo(today)}`, 165, 33, { align: 'center' });
     };
 
     // 1. Surat Masuk
@@ -1388,7 +1755,7 @@
       startY: 38,
       head: [['No', 'Tgl Terima', 'Tgl Surat', 'Nomor Surat', 'Sifat', 'Asal Surat', 'Perihal', 'Disposisi']],
       body: dataMasuk.length
-        ? dataMasuk.map(d => [d.agenda, d.tglTerima || '-', d.tglSurat || '-', d.nomor || '-', d.sifat || '-', d.asal || '-', d.perihal || '-', d.diteruskan || '-'])
+        ? dataMasuk.map(d => [d.agenda, formatTanggalIndo(d.tglTerima), formatTanggalIndo(d.tglSurat), d.nomor || '-', d.sifat || '-', d.asal || '-', d.perihal || '-', d.diteruskan || '-'])
         : [['-', '-', '-', 'Belum ada data', '-', '-', '-', '-']],
       styles: { fontSize: 8, cellPadding: 2.5 },
       headStyles: { fillColor: [2, 132, 199] }
@@ -1401,7 +1768,7 @@
       startY: 38,
       head: [['No. Urut', 'Nomor Surat', 'Tanggal Surat', 'Kode Klasifikasi', 'Perihal']],
       body: dataKeluar.length
-        ? dataKeluar.map(d => [pad2(d.urut), d.nomorSurat || '-', d.tgl || '-', d.kode || '-', d.perihal || '-'])
+        ? dataKeluar.map(d => [pad2(d.urut), d.nomorSurat || '-', formatTanggalIndo(d.tgl), d.kode || '-', d.perihal || '-'])
         : [['-', 'Belum ada data', '-', '-', '-']],
       styles: { fontSize: 8, cellPadding: 2.5 },
       headStyles: { fillColor: [15, 118, 110] }
@@ -1414,7 +1781,7 @@
       startY: 38,
       head: [['No', 'Nomor SPT', 'Tgl SPT', 'Pegawai Ditugaskan', 'Lama', 'Tujuan', 'Maksud / Untuk']],
       body: dataSPT.length
-        ? dataSPT.map(d => [pad2(d.urut), d.nomorSPT || '-', d.tgl || '-', (d.pegawai || []).join('\n'), d.lama || '-', d.tujuan || '-', d.maksud || '-'])
+        ? dataSPT.map(d => [pad2(d.urut), d.nomorSPT || '-', formatTanggalIndo(d.tgl), (d.pegawai || []).join('\n'), d.lama || '-', d.tujuan || '-', d.maksud || '-'])
         : [['-', 'Belum ada data', '-', '-', '-', '-', '-']],
       styles: { fontSize: 8, cellPadding: 2.5 },
       headStyles: { fillColor: [22, 163, 74] }
@@ -1427,7 +1794,7 @@
       startY: 38,
       head: [['No', 'Nama Pegawai', 'Nomor SPD', 'Tgl SPD', 'Lama', 'Tujuan', 'Maksud Perjalanan']],
       body: dataSPD.length
-        ? dataSPD.map(d => [pad2(d.urut), d.nama || '-', d.nomorSPD || '-', d.tgl || '-', d.lama || '-', d.tujuan || '-', d.maksud || '-'])
+        ? dataSPD.map(d => [pad2(d.urut), d.nama || '-', d.nomorSPD || '-', formatTanggalIndo(d.tgl), d.lama || '-', d.tujuan || '-', d.maksud || '-'])
         : [['-', 'Belum ada data', '-', '-', '-', '-', '-']],
       styles: { fontSize: 8, cellPadding: 2.5 },
       headStyles: { fillColor: [217, 119, 6] }
