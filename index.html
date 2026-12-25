@@ -531,7 +531,7 @@
       <div class="row-2">
         <div class="form-group">
           <label>Tanggal Terima</label>
-          <input type="date" id="sm-tgl-terima">
+          <input type="date" id="sm-tgl-terima" onchange="previewAgendaMasuk()">
         </div>
         <div class="form-group">
           <label>Tanggal Surat</label>
@@ -1059,6 +1059,67 @@
 
   function pad2(n) { return String(n).padStart(2, '0'); }
 
+
+  // =====================================================
+  // SISTEM PENOMORAN OTOMATIS POPADO
+  // Nomor resmi diambil dari Supabase RPC agar tidak ganda
+  // ketika beberapa operator menyimpan secara bersamaan.
+  // =====================================================
+  function tahunDariTanggal(dateStr) {
+    const hasil = String(dateStr || '').match(/^(\d{4})/);
+    return hasil ? Number(hasil[1]) : TAHUN;
+  }
+
+  function getNextUrut(arr, field, filter = {}) {
+    const daftar = (Array.isArray(arr) ? arr : []).filter(item => {
+      if (filter.tahun != null) {
+        const tahunItem = tahunDariTanggal(item[filter.tanggalField]);
+        if (tahunItem !== Number(filter.tahun)) return false;
+      }
+      if (filter.kode !== undefined) {
+        if (String(item.kode || '').trim() !== String(filter.kode || '').trim()) return false;
+      }
+      return true;
+    });
+
+    const terbesar = daftar.reduce((max, item) => {
+      const nilai = Number.parseInt(item[field], 10);
+      return Number.isFinite(nilai) ? Math.max(max, nilai) : max;
+    }, 0);
+
+    return terbesar + 1;
+  }
+
+  async function lihatNomorBerikutnya(modul, tahun, kode = '') {
+    const { data, error } = await sb.rpc('popado_nomor_berikutnya', {
+      p_modul: modul,
+      p_tahun: Number(tahun),
+      p_kode: kode || ''
+    });
+
+    if (error) throw new Error(error.message);
+    const nomor = Number(data);
+    if (!Number.isSafeInteger(nomor) || nomor < 1) {
+      throw new Error('Nomor preview dari Supabase tidak valid.');
+    }
+    return nomor;
+  }
+
+  async function ambilNomorOtomatis(modul, tahun, kode = '') {
+    const { data, error } = await sb.rpc('popado_ambil_nomor', {
+      p_modul: modul,
+      p_tahun: Number(tahun),
+      p_kode: kode || ''
+    });
+
+    if (error) throw new Error(error.message);
+    const nomor = Number(data);
+    if (!Number.isSafeInteger(nomor) || nomor < 1) {
+      throw new Error('Nomor resmi dari Supabase tidak valid.');
+    }
+    return nomor;
+  }
+
   function bacaFileKeDataURL(file) {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
@@ -1134,11 +1195,27 @@
   }
 
   // ==================== SURAT MASUK ====================
+  // Preview agenda Surat Masuk berdasarkan tahun tanggal terima.
+  let previewAgendaToken = 0;
+  async function previewAgendaMasuk() {
+    if (document.getElementById('sm-edit-id').value) return;
+    const token = ++previewAgendaToken;
+    const tahun = tahunDariTanggal(document.getElementById('sm-tgl-terima').value);
+    let nomor;
+    try {
+      nomor = await lihatNomorBerikutnya('surat_masuk', tahun);
+    } catch (err) {
+      console.warn('Preview agenda memakai data register lokal:', err.message);
+      nomor = getNextUrut(dataMasuk, 'agenda', { tahun, tanggalField: 'tglTerima' });
+    }
+    if (token !== previewAgendaToken || document.getElementById('sm-edit-id').value) return;
+    document.getElementById('sm-agenda').value = nomor;
+  }
+
   function renderMasuk() {
     const editId = document.getElementById('sm-edit-id').value;
-    if (!editId) {
-      document.getElementById('sm-agenda').value = dataMasuk.length + 1;
-    }
+    if (!editId) previewAgendaMasuk();
+
     const tbody = document.getElementById('tbody-masuk');
     tbody.innerHTML = dataMasuk.slice().reverse().map((d, revIdx) => {
       const idx = dataMasuk.length - 1 - revIdx;
@@ -1177,7 +1254,9 @@
     updateStats();
   }
 
-  function editSuratMasuk(idx) {
+  
+
+    function editSuratMasuk(idx) {
     const d = dataMasuk[idx];
     if (!d) return;
     document.getElementById('sm-edit-id').value = d.id || d.agenda;
@@ -1204,10 +1283,12 @@
     document.getElementById('sm-form-title').textContent = 'Input Surat Masuk';
     document.getElementById('sm-btn-simpan').textContent = 'Simpan Surat Masuk';
     document.getElementById('sm-btn-batal').style.display = 'none';
-    document.getElementById('sm-agenda').value = dataMasuk.length + 1;
+    previewAgendaMasuk();
   }
 
-  async function hapusSuratMasuk(idx) {
+  
+
+    async function hapusSuratMasuk(idx) {
     const d = dataMasuk[idx];
     if (!d) return;
     if (!confirm(`Yakin ingin menghapus Surat Masuk #${d.agenda} (${d.nomor})?`)) return;
@@ -1269,23 +1350,52 @@
     const diteruskan = document.getElementById('sm-diteruskan').value.trim();
     const catatan = document.getElementById('sm-catatan').value.trim();
     const editId = document.getElementById('sm-edit-id').value;
-    const agendaVal = editId ? parseInt(document.getElementById('sm-agenda').value, 10) : (dataMasuk.length + 1);
 
-    if (!nomor || !perihal || !asal) return alert('Nomor Surat, Perihal, dan Asal Surat wajib diisi!');
+    if (!nomor || !perihal || !asal) {
+      return alert('Nomor Surat, Perihal, dan Asal Surat wajib diisi!');
+    }
 
-    // Baca file lampiran jika ada file yang dipilih
+    const tglTerima = document.getElementById('sm-tgl-terima').value || null;
+    const tahun = tahunDariTanggal(tglTerima);
+    const existing = editId
+      ? dataMasuk.find(x => String(x.id || x.agenda) === String(editId))
+      : null;
+
+    if (editId && !existing) {
+      return alert('Data Surat Masuk yang akan diedit tidak ditemukan. Muat ulang data lalu coba kembali.');
+    }
+
+    let agendaVal;
+    try {
+      if (existing && tahunDariTanggal(existing.tglTerima) === tahun) {
+        // Edit pada tahun yang sama: nomor agenda tetap.
+        agendaVal = Number(existing.agenda);
+      } else {
+        // Data baru atau tahun tanggal terima berubah: ambil nomor baru.
+        agendaVal = await ambilNomorOtomatis('surat_masuk', tahun);
+      }
+    } catch (err) {
+      return alert('Gagal mengambil nomor agenda dari Supabase. Pastikan SQL penomoran sudah dijalankan.\n\n' + err.message);
+    }
+
+    document.getElementById('sm-agenda').value = agendaVal;
+
+    // Baca file lampiran jika ada file yang dipilih (logika lama dipertahankan).
     const fileInput = document.getElementById('sm-lampiran');
     let lampiranUrl = cacheLampiran[agendaVal] || '';
     const hasNewFile = fileInput && fileInput.files && fileInput.files.length > 0;
     if (hasNewFile) {
-      lampiranUrl = await bacaFileKeDataURL(fileInput.files[0]);
-      cacheLampiran[agendaVal] = lampiranUrl;
+      try {
+        lampiranUrl = await bacaFileKeDataURL(fileInput.files[0]);
+        cacheLampiran[agendaVal] = lampiranUrl;
+      } catch (err) {
+        return alert('Gagal membaca file lampiran: ' + err.message);
+      }
     }
 
-    // Validasi: jika ADA file yang diupload, tetap boleh diisi/dikelola; jika TIDAK ADA file, diteruskan & catatan tidak wajib
     const payload = {
       agenda: agendaVal,
-      tgl_terima: document.getElementById('sm-tgl-terima').value || null,
+      tgl_terima: tglTerima,
       tgl_surat: document.getElementById('sm-tgl-surat').value || null,
       nomor, perihal, asal,
       sifat: document.getElementById('sm-sifat').value,
@@ -1296,31 +1406,55 @@
 
     let res;
     if (editId) {
-      const existing = dataMasuk.find(x => String(x.id || x.agenda) === String(editId));
-      res = (existing && existing.id)
+      res = existing.id
         ? await sb.from('popado_surat_masuk').update(payload).eq('id', existing.id)
-        : await sb.from('popado_surat_masuk').update(payload).eq('agenda', agendaVal);
+        : await sb.from('popado_surat_masuk').update(payload).eq('agenda', existing.agenda).eq('tgl_terima', existing.tglTerima);
     } else {
       res = await sb.from('popado_surat_masuk').insert([payload]);
     }
-    if (res.error) return alert('Gagal menyimpan ke Supabase: ' + res.error.message);
+
+    if (res.error) {
+      return alert('Gagal menyimpan ke Supabase: ' + res.error.message);
+    }
 
     batalEditMasuk();
     await muatDataCloud();
   }
 
-  // ==================== SURAT KELUAR ====================
-  function previewNomorKeluar() {
+  
+
+    // ==================== SURAT KELUAR ====================
+  let previewKeluarToken = 0;
+  async function previewNomorKeluar() {
+    const token = ++previewKeluarToken;
     const editId = document.getElementById('sk-edit-id').value;
-    const kode = document.getElementById('sk-kode').value.trim() || '[kode]';
-    const urut = editId ? document.getElementById('sk-urut').value : pad2(dataKeluar.length + 1);
+    const kode = document.getElementById('sk-kode').value.trim();
     const tgl = document.getElementById('sk-tgl').value;
-    const thn = tgl ? tgl.split('-')[0] : TAHUN;
-    document.getElementById('sk-urut').value = urut;
-    document.getElementById('sk-preview').value = `${kode}/${urut}/bappeda/${thn}`;
+    const tahun = tahunDariTanggal(tgl);
+    const existing = editId
+      ? dataKeluar.find(x => String(x.id || x.urut) === String(editId))
+      : null;
+
+    let urut;
+    if (existing && tahunDariTanggal(existing.tgl) === tahun && String(existing.kode || '').trim() === kode) {
+      urut = Number(existing.urut);
+    } else {
+      try {
+        urut = await lihatNomorBerikutnya('surat_keluar', tahun, kode);
+      } catch (err) {
+        console.warn('Preview nomor Surat Keluar memakai data register lokal:', err.message);
+        urut = getNextUrut(dataKeluar, 'urut', { tahun, tanggalField: 'tgl', kode });
+      }
+    }
+
+    if (token !== previewKeluarToken) return;
+    document.getElementById('sk-urut').value = pad2(urut);
+    document.getElementById('sk-preview').value = `${kode || '[kode]'}/${pad2(urut)}/bappeda/${tahun}`;
   }
 
-  function renderKeluar() {
+  
+
+    function renderKeluar() {
     previewNomorKeluar();
     document.getElementById('tbody-keluar').innerHTML = dataKeluar.slice().reverse().map((d, revIdx) => {
       const idx = dataKeluar.length - 1 - revIdx;
@@ -1384,26 +1518,53 @@
     const perihal = document.getElementById('sk-perihal').value.trim();
     const editId = document.getElementById('sk-edit-id').value;
     if (!kode || !perihal) return alert('Kode klasifikasi dan perihal wajib diisi!');
-    const urut = editId ? parseInt(document.getElementById('sk-urut').value, 10) : (dataKeluar.length + 1);
+
     const tgl = document.getElementById('sk-tgl').value || null;
-    const thn = tgl ? tgl.split('-')[0] : TAHUN;
-    const payload = { urut, kode, tgl, perihal, nomor_surat: `${kode}/${pad2(urut)}/bappeda/${thn}` };
+    const tahun = tahunDariTanggal(tgl);
+    const existing = editId
+      ? dataKeluar.find(x => String(x.id || x.urut) === String(editId))
+      : null;
+
+    if (editId && !existing) {
+      return alert('Data Surat Keluar yang akan diedit tidak ditemukan. Muat ulang data lalu coba kembali.');
+    }
+
+    let urut;
+    try {
+      if (existing && tahunDariTanggal(existing.tgl) === tahun && String(existing.kode || '').trim() === kode) {
+        urut = Number(existing.urut);
+      } else {
+        urut = await ambilNomorOtomatis('surat_keluar', tahun, kode);
+      }
+    } catch (err) {
+      return alert('Gagal mengambil nomor Surat Keluar dari Supabase. Pastikan SQL penomoran sudah dijalankan.\n\n' + err.message);
+    }
+
+    const payload = {
+      urut,
+      kode,
+      tgl,
+      perihal,
+      nomor_surat: `${kode}/${pad2(urut)}/bappeda/${tahun}`
+    };
 
     let res;
     if (editId) {
-      const existing = dataKeluar.find(x => String(x.id || x.urut) === String(editId));
-      res = (existing && existing.id)
+      res = existing.id
         ? await sb.from('popado_surat_keluar').update(payload).eq('id', existing.id)
-        : await sb.from('popado_surat_keluar').update(payload).eq('urut', urut);
+        : await sb.from('popado_surat_keluar').update(payload).eq('urut', existing.urut).eq('kode', existing.kode);
     } else {
       res = await sb.from('popado_surat_keluar').insert([payload]);
     }
+
     if (res.error) return alert('Gagal menyimpan ke Supabase: ' + res.error.message);
     batalEditKeluar();
     await muatDataCloud();
   }
 
-  // ==================== PENOMORAN SPT ====================
+  
+
+    // ==================== PENOMORAN SPT ====================
   function getKodeJenisSPT() {
     const select = document.getElementById('spt-tujuan');
     const opt = select.options[select.selectedIndex];
@@ -1411,15 +1572,36 @@
     return (opt.parentElement.label || '').includes('Dalam Daerah') ? 'ST.DD' : 'ST.LD';
   }
 
-  function previewNomorSPT() {
+  let previewSPTToken = 0;
+  async function previewNomorSPT() {
+    const token = ++previewSPTToken;
     const editId = document.getElementById('spt-edit-id').value;
-    const urut = editId ? parseInt(document.getElementById('spt-preview').value.split('/')[1], 10) || (dataSPT.length + 1) : (dataSPT.length + 1);
     const tgl = document.getElementById('spt-tgl').value;
-    const thn = tgl ? tgl.split('-')[0] : TAHUN;
-    document.getElementById('spt-preview').value = `800.1.11.1/${pad2(urut)}/${getKodeJenisSPT()}/bappeda/${thn}`;
+    const tahun = tahunDariTanggal(tgl);
+    const existing = editId
+      ? dataSPT.find(x => String(x.id || x.urut) === String(editId))
+      : null;
+
+    let urut;
+    if (existing && tahunDariTanggal(existing.tgl) === tahun) {
+      urut = Number(existing.urut);
+    } else {
+      try {
+        urut = await lihatNomorBerikutnya('spt', tahun);
+      } catch (err) {
+        console.warn('Preview nomor SPT memakai data register lokal:', err.message);
+        urut = getNextUrut(dataSPT, 'urut', { tahun, tanggalField: 'tgl' });
+      }
+    }
+
+    if (token !== previewSPTToken) return;
+    document.getElementById('spt-preview').value =
+      `800.1.11.1/${pad2(urut)}/${getKodeJenisSPT()}/bappeda/${tahun}`;
   }
 
-  function hitungLamaPerjalananSPT() {
+  
+
+    function hitungLamaPerjalananSPT() {
     const b = document.getElementById('spt-tgl-berangkat').value;
     const k = document.getElementById('spt-tgl-kembali').value;
     const out = document.getElementById('spt-lama');
@@ -1512,7 +1694,7 @@
   async function simpanSPT() {
     const pegawaiValid = urutkanNamaPegawai(barisPegawaiSPT.map(n => n.trim()).filter(Boolean));
     const tgl = document.getElementById('spt-tgl').value || null;
-    const thn = tgl ? tgl.split('-')[0] : TAHUN;
+    const tahun = tahunDariTanggal(tgl);
     const lama = document.getElementById('spt-lama').value.trim();
     const tujuan = document.getElementById('spt-tujuan').value.trim();
     const maksud = document.getElementById('spt-maksud').value.trim();
@@ -1522,12 +1704,38 @@
       return alert('Minimal 1 pegawai dipilih, tanggal berangkat/kembali valid, tujuan dipilih, dan maksud SPT wajib diisi!');
     }
 
-    const existing = editId ? dataSPT.find(x => String(x.id || x.urut) === String(editId)) : null;
-    const urut = existing ? existing.urut : (dataSPT.length + 1);
-    const payload = { urut, nomor_spt: `800.1.11.1/${pad2(urut)}/${getKodeJenisSPT()}/bappeda/${thn}`, tgl, pegawai: pegawaiValid, lama, tujuan, maksud };
+    const existing = editId
+      ? dataSPT.find(x => String(x.id || x.urut) === String(editId))
+      : null;
+    if (editId && !existing) {
+      return alert('Data SPT yang akan diedit tidak ditemukan. Muat ulang data lalu coba kembali.');
+    }
+
+    let urut;
+    try {
+      if (existing && tahunDariTanggal(existing.tgl) === tahun) {
+        urut = Number(existing.urut);
+      } else {
+        urut = await ambilNomorOtomatis('spt', tahun);
+      }
+    } catch (err) {
+      return alert('Gagal mengambil nomor SPT dari Supabase. Pastikan SQL penomoran sudah dijalankan.\n\n' + err.message);
+    }
+
+    const payload = {
+      urut,
+      nomor_spt: `800.1.11.1/${pad2(urut)}/${getKodeJenisSPT()}/bappeda/${tahun}`,
+      tgl,
+      pegawai: pegawaiValid,
+      lama,
+      tujuan,
+      maksud
+    };
 
     const res = existing
-      ? (existing.id ? await sb.from('popado_spt').update(payload).eq('id', existing.id) : await sb.from('popado_spt').update(payload).eq('urut', urut))
+      ? (existing.id
+          ? await sb.from('popado_spt').update(payload).eq('id', existing.id)
+          : await sb.from('popado_spt').update(payload).eq('urut', existing.urut).eq('tgl', existing.tgl))
       : await sb.from('popado_spt').insert([payload]);
 
     if (res.error) return alert('Gagal menyimpan ke Supabase: ' + res.error.message);
@@ -1535,7 +1743,9 @@
     await muatDataCloud();
   }
 
-  // ==================== PENOMORAN SPD ====================
+  
+
+    // ==================== PENOMORAN SPD ====================
   function hitungLamaPerjalanan() {
     const b = document.getElementById('spd-tgl-berangkat').value;
     const k = document.getElementById('spd-tgl-kembali').value;
@@ -1545,24 +1755,43 @@
     out.value = selisih < 0 ? 'Tanggal kembali tidak valid!' : `${selisih + 1} hari`;
   }
 
-  function renderBarisPegawai() {
+  let previewSPDToken = 0;
+  async function renderBarisPegawai() {
+    const token = ++previewSPDToken;
     const editId = document.getElementById('spd-edit-id').value;
     const tgl = document.getElementById('spd-tgl').value;
-    const thn = tgl ? tgl.split('-')[0] : TAHUN;
-    const existing = editId ? dataSPD.find(x => String(x.id || x.urut) === String(editId)) : null;
-    const startUrut = existing ? existing.urut : (dataSPD.length + 1);
+    const tahun = tahunDariTanggal(tgl);
+    const existing = editId
+      ? dataSPD.find(x => String(x.id || x.urut) === String(editId))
+      : null;
+
+    let startUrut;
+    if (existing && tahunDariTanggal(existing.tgl) === tahun) {
+      startUrut = Number(existing.urut);
+    } else {
+      try {
+        startUrut = await lihatNomorBerikutnya('spd', tahun);
+      } catch (err) {
+        console.warn('Preview nomor SPD memakai data register lokal:', err.message);
+        startUrut = getNextUrut(dataSPD, 'urut', { tahun, tanggalField: 'tgl' });
+      }
+    }
+
+    if (token !== previewSPDToken) return;
     document.getElementById('spd-pegawai-container').innerHTML = barisPegawai.map((nama, i) => `
       <div class="pegawai-row">
         <select onchange="barisPegawai[${i}] = this.value">
           <option value="">-- Pilih Pegawai ${i + 1} --</option>
           ${DAFTAR_PEGAWAI.map(p => `<option value="${p}" ${nama === p ? 'selected' : ''}>${p}</option>`).join('')}
         </select>
-        <input type="text" readonly value="000.1.2.3/${pad2(startUrut + i)}/bappeda/${thn}" style="font-size:11px; text-align:center;">
+        <input type="text" readonly value="000.1.2.3/${pad2(startUrut + i)}/bappeda/${tahun}" style="font-size:11px; text-align:center;">
         <button type="button" class="btn btn-sm btn-danger" onclick="hapusBarisPegawai(${i})" title="Hapus">×</button>
       </div>`).join('');
   }
 
-  function tambahBarisPegawai() { barisPegawai.push(''); renderBarisPegawai(); }
+  
+
+    function tambahBarisPegawai() { barisPegawai.push(''); renderBarisPegawai(); }
   function hapusBarisPegawai(idx) { if (barisPegawai.length === 1) return; barisPegawai.splice(idx, 1); renderBarisPegawai(); }
 
   function renderSPD() {
@@ -1633,7 +1862,7 @@
     const tujuan = document.getElementById('spd-tujuan').value.trim();
     const maksud = document.getElementById('spd-maksud').value.trim();
     const tgl = document.getElementById('spd-tgl').value || null;
-    const thn = tgl ? tgl.split('-')[0] : TAHUN;
+    const tahun = tahunDariTanggal(tgl);
     const editId = document.getElementById('spd-edit-id').value;
 
     if (!namaValid.length || !lama || lama.includes('tidak valid') || !tujuan || !maksud) {
@@ -1642,17 +1871,56 @@
 
     if (editId) {
       const existing = dataSPD.find(x => String(x.id || x.urut) === String(editId));
-      const urut = existing ? existing.urut : 1;
-      const payload = { urut, nomor_spd: `000.1.2.3/${pad2(urut)}/bappeda/${thn}`, nama: namaValid[0], tgl, lama, tujuan, maksud };
-      const res = (existing && existing.id)
+      if (!existing) {
+        return alert('Data SPD yang akan diedit tidak ditemukan. Muat ulang data lalu coba kembali.');
+      }
+
+      let urut;
+      try {
+        if (tahunDariTanggal(existing.tgl) === tahun) {
+          urut = Number(existing.urut);
+        } else {
+          urut = await ambilNomorOtomatis('spd', tahun);
+        }
+      } catch (err) {
+        return alert('Gagal mengambil nomor SPD dari Supabase. Pastikan SQL penomoran sudah dijalankan.\n\n' + err.message);
+      }
+
+      const payload = {
+        urut,
+        nomor_spd: `000.1.2.3/${pad2(urut)}/bappeda/${tahun}`,
+        nama: namaValid[0],
+        tgl,
+        lama,
+        tujuan,
+        maksud
+      };
+
+      const res = existing.id
         ? await sb.from('popado_spd').update(payload).eq('id', existing.id)
-        : await sb.from('popado_spd').update(payload).eq('urut', urut);
+        : await sb.from('popado_spd').update(payload).eq('urut', existing.urut).eq('tgl', existing.tgl);
+
       if (res.error) return alert('Gagal mengupdate SPD: ' + res.error.message);
     } else {
-      const rowsBaru = namaValid.map((nama, i) => {
-        const urut = dataSPD.length + 1 + i;
-        return { urut, nomor_spd: `000.1.2.3/${pad2(urut)}/bappeda/${thn}`, nama, tgl, lama, tujuan, maksud };
-      });
+      const rowsBaru = [];
+      try {
+        // Setiap pegawai mendapat nomor SPD tersendiri dari penghitung database.
+        for (const nama of namaValid) {
+          const urut = await ambilNomorOtomatis('spd', tahun);
+          rowsBaru.push({
+            urut,
+            nomor_spd: `000.1.2.3/${pad2(urut)}/bappeda/${tahun}`,
+            nama,
+            tgl,
+            lama,
+            tujuan,
+            maksud
+          });
+        }
+      } catch (err) {
+        return alert('Gagal mengambil nomor SPD dari Supabase. Nomor yang telanjur dialokasikan tidak digunakan ulang.\n\n' + err.message);
+      }
+
       const { error } = await sb.from('popado_spd').insert(rowsBaru);
       if (error) return alert('Gagal menyimpan ke Supabase: ' + error.message);
     }
@@ -1661,7 +1929,9 @@
     await muatDataCloud();
   }
 
-  // === EXPORT REKAPAN KE EXCEL (.XLSX) 4 SHEET ===
+  
+
+    // === EXPORT REKAPAN KE EXCEL (.XLSX) 4 SHEET ===
   function downloadRekapExcel() {
     if (!dataMasuk.length && !dataKeluar.length && !dataSPT.length && !dataSPD.length) {
       return alert('Belum ada data untuk diunduh!');
