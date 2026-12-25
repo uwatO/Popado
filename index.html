@@ -437,65 +437,11 @@
       .row-2 { grid-template-columns: 1fr; }
     }
 
-    /* LOGIN POPADO - akses database hanya untuk pengguna terautentikasi */
-    #auth-screen {
-      min-height: 100vh;
-      display: grid;
-      place-items: center;
-      padding: 22px;
-      background: linear-gradient(135deg, #cbd5e1 0%, #dbe4ee 50%, #cbd5e1 100%);
-    }
-    .auth-card {
-      width: min(420px, 100%);
-      background: rgba(248, 250, 252, 0.94);
-      border: 1px solid #cbd5e1;
-      border-radius: 22px;
-      padding: 26px;
-      box-shadow: 0 12px 36px rgba(15, 23, 42, 0.16);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-    }
-    .auth-brand { display:flex; align-items:center; gap:12px; margin-bottom:18px; }
-    .auth-brand img { width:48px; height:48px; object-fit:contain; }
-    .auth-card h1 { margin:0; color:#0c4a6e; font-size:20px; }
-    .auth-card p { color:#475569; margin:5px 0 18px; font-size:12px; }
-    .auth-card .btn { margin-top:12px; }
-    #auth-message { min-height:18px; margin-top:10px; color:#b91c1c; font-size:12px; }
-    #auth-user-email { max-width:180px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-    @media (max-width:767px) {
-      .auth-card { padding:21px; border-radius:18px; }
-      #auth-user-email { max-width:100%; }
-    }
 
   </style>
 </head>
 <body>
 
-  <section id="auth-screen" aria-label="Login POPADO">
-    <div class="auth-card">
-      <div class="auth-brand">
-        <img src="https://uwato.github.io/onitu/Lambang_Kabupaten_Kolaka_Timur.png" alt="Logo Kabupaten Kolaka Timur">
-        <div>
-          <h1>Login POPADO</h1>
-          <div style="font-size:11px;color:#475569;margin-top:3px;">Penomoran Online Bappeda Litbang</div>
-        </div>
-      </div>
-      <p>Masuk menggunakan akun POPADO yang telah didaftarkan oleh administrator.</p>
-      <form onsubmit="masukPopado(event)">
-        <div class="form-group">
-          <label for="login-email">Email</label>
-          <input type="email" id="login-email" autocomplete="username" required placeholder="Masukkan email">
-        </div>
-        <div class="form-group">
-          <label for="login-password">Password</label>
-          <input type="password" id="login-password" autocomplete="current-password" required placeholder="Masukkan password">
-        </div>
-        <button class="btn" id="login-button" type="submit">Login</button>
-        <div id="auth-message" role="alert" aria-live="polite"></div>
-      </form>
-    </div>
-  </section>
-  <div id="app-shell" style="display:none;">
   <header>
     <div class="brand">
       <div class="brand-icon">
@@ -510,8 +456,6 @@
       <div style="display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:6px;">
         <button type="button" class="btn btn-sm btn-excel" onclick="downloadRekapExcel()">Rekap Excel</button>
         <button type="button" class="btn btn-sm btn-pdf" onclick="downloadRekapPDF()">Rekap PDF</button>
-        <span id="auth-user-email" aria-label="Akun aktif"></span>
-        <button type="button" class="btn btn-sm btn-danger" onclick="keluarPopado()">Keluar</button>
         <span class="sb-status" id="sb-status">
           <span class="sb-dot"></span>
           <span id="sb-status-text">Menghubungkan...</span>
@@ -911,91 +855,14 @@
     </div>
   </div>
 
-  </div>
-
 <script>
   const SUPABASE_URL = "https://nkugwybzljbrieyqpcr.supabase.co";
   const SUPABASE_ANON_KEY = "sb_publishable_sSUg8jw7vYW2MQMzj5GmEA_YiOLbAYl";
   const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-
-  // =====================================================
-  // AUTENTIKASI POPADO
-  // Akses data hanya diberikan setelah login Supabase Auth.
-  // =====================================================
-  let popadoAppStarted = false;
   let popadoRealtimeChannel = null;
 
-  function tampilkanLoginPopado(pesan = '') {
-    document.getElementById('app-shell').style.display = 'none';
-    document.getElementById('auth-screen').style.display = 'grid';
-    document.getElementById('auth-message').textContent = pesan;
-    popadoAppStarted = false;
-    if (popadoRealtimeChannel) {
-      sb.removeChannel(popadoRealtimeChannel);
-      popadoRealtimeChannel = null;
-    }
-  }
 
-  function tampilkanAplikasiPopado(session) {
-    document.getElementById('auth-screen').style.display = 'none';
-    document.getElementById('app-shell').style.display = 'block';
-    document.getElementById('auth-message').textContent = '';
-    document.getElementById('auth-user-email').textContent =
-      session && session.user ? (session.user.email || 'Pengguna POPADO') : '';
-
-    if (!popadoAppStarted) {
-      popadoAppStarted = true;
-      muatDataCloud();
-      mulaiRealtimePopado();
-    }
-  }
-
-  async function masukPopado(event) {
-    event.preventDefault();
-    const email = document.getElementById('login-email').value.trim();
-    const password = document.getElementById('login-password').value;
-    const button = document.getElementById('login-button');
-    const message = document.getElementById('auth-message');
-
-    button.disabled = true;
-    button.textContent = 'Memeriksa...';
-    message.textContent = '';
-
-    try {
-      const { error } = await sb.auth.signInWithPassword({ email, password });
-      if (error) throw error;
-      document.getElementById('login-password').value = '';
-    } catch (err) {
-      message.textContent = 'Login gagal: ' + (err.message || 'Periksa email dan password.');
-    } finally {
-      button.disabled = false;
-      button.textContent = 'Login';
-    }
-  }
-
-  async function keluarPopado() {
-    const { error } = await sb.auth.signOut();
-    if (error) alert('Gagal keluar: ' + error.message);
-  }
-
-  async function mulaiAutentikasiPopado() {
-    sb.auth.onAuthStateChange((_event, session) => {
-      // Jalankan perubahan UI di luar callback internal Auth.
-      window.setTimeout(() => {
-        if (session) tampilkanAplikasiPopado(session);
-        else tampilkanLoginPopado();
-      }, 0);
-    });
-
-    const { data, error } = await sb.auth.getSession();
-    if (error) {
-      tampilkanLoginPopado('Tidak dapat memeriksa sesi login: ' + error.message);
-      return;
-    }
-    if (data.session) tampilkanAplikasiPopado(data.session);
-    else tampilkanLoginPopado();
-  }
 
   function setStatusSupabase(state, text) {
     const el = document.getElementById('sb-status');
@@ -2141,7 +2008,8 @@
 
   hitungLamaPerjalananSPT();
   hitungLamaPerjalanan();
-  mulaiAutentikasiPopado();
+  muatDataCloud();
+  mulaiRealtimePopado();
 </script>
 </body>
 </html>
