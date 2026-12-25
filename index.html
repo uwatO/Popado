@@ -438,7 +438,263 @@
     }
 
 
-  </style>
+
+
+    /* =====================================================
+       PENYEMPURNAAN TAMPILAN TABLET / iPAD
+       - Form dan register ditumpuk agar tidak terlalu sempit.
+       - Tampilan desktop lebar (>=1280px) tetap dua kolom.
+       - Fungsi JavaScript dan format dokumen tidak diubah.
+       ===================================================== */
+    @media (min-width: 768px) and (max-width: 1279px) {
+      header {
+        padding: 14px 18px !important;
+        gap: 10px !important;
+      }
+
+      .brand {
+        min-width: 0 !important;
+        flex: 1 1 560px !important;
+      }
+
+      .brand > div:last-child {
+        min-width: 0 !important;
+      }
+
+      header h1 {
+        font-size: 16px !important;
+        line-height: 1.3 !important;
+      }
+
+      header span {
+        line-height: 1.4 !important;
+      }
+
+      .header-meta {
+        flex: 1 1 100% !important;
+        text-align: left !important;
+      }
+
+      .header-meta > div:first-child {
+        justify-content: flex-start !important;
+      }
+
+      .stats-bar,
+      .tabs-wrap,
+      .container {
+        width: 100% !important;
+        max-width: 1120px !important;
+        padding-left: 18px !important;
+        padding-right: 18px !important;
+      }
+
+      .stats-bar {
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        gap: 10px !important;
+        padding-top: 14px !important;
+      }
+
+      .stat-card {
+        min-width: 0 !important;
+        padding: 11px 13px !important;
+      }
+
+      .stat-label {
+        font-size: 10px !important;
+      }
+
+      .stat-val {
+        font-size: 19px !important;
+      }
+
+      .tabs-wrap {
+        padding-top: 14px !important;
+      }
+
+      .tabs {
+        display: grid !important;
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        gap: 6px !important;
+        border-radius: 16px !important;
+      }
+
+      .tab-btn {
+        min-width: 0 !important;
+        width: 100% !important;
+        padding: 10px 8px !important;
+        text-align: center !important;
+        white-space: normal !important;
+        line-height: 1.25 !important;
+        font-size: 12px !important;
+      }
+
+      /* Pada tablet, form berada di atas dan register di bawah. */
+      .container.active {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) !important;
+        gap: 14px !important;
+        padding-top: 14px !important;
+        padding-bottom: 28px !important;
+        align-items: stretch !important;
+      }
+
+      .container > .card {
+        width: 100% !important;
+        min-width: 0 !important;
+        padding: 18px !important;
+        border-radius: 18px !important;
+      }
+
+      .card-header {
+        align-items: center !important;
+        flex-wrap: wrap !important;
+      }
+
+      .form-group,
+      .row-2,
+      #spt-pegawai-container,
+      #spd-pegawai-container {
+        min-width: 0 !important;
+      }
+
+      .row-2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 12px !important;
+      }
+
+      input,
+      select,
+      textarea {
+        min-width: 0 !important;
+        max-width: 100% !important;
+      }
+
+      #sk-preview,
+      #spt-preview,
+      #spd-pegawai-container input[readonly] {
+        font-size: 12px !important;
+        letter-spacing: 0 !important;
+      }
+
+      .pegawai-row {
+        grid-template-columns: minmax(0, 1fr) minmax(210px, 0.85fr) 42px !important;
+        gap: 8px !important;
+      }
+
+      .pegawai-row-spt {
+        grid-template-columns: minmax(0, 1fr) 42px !important;
+        gap: 8px !important;
+      }
+
+      .table-wrap {
+        width: 100% !important;
+        max-width: 100% !important;
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+      }
+
+      #tab-masuk table { min-width: 760px !important; }
+      #tab-keluar table { min-width: 820px !important; }
+      #tab-spt table { min-width: 1000px !important; }
+      #tab-spd table { min-width: 980px !important; }
+    }
+
+    /* iPad portrait / tablet yang lebih sempit */
+    @media (min-width: 768px) and (max-width: 900px) {
+      .stats-bar {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      }
+
+      .tabs {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      }
+
+      .tab-btn {
+        min-height: 40px !important;
+      }
+
+      .container.active {
+        padding-left: 16px !important;
+        padding-right: 16px !important;
+      }
+
+      .container > .card {
+        padding: 16px !important;
+      }
+
+      .pegawai-row {
+        grid-template-columns: minmax(0, 1fr) 42px !important;
+      }
+
+      .pegawai-row input[readonly] {
+        grid-column: 1 / -1 !important;
+      }
+    }
+
+  
+
+    /* =====================================================
+       FIX KOLOM TANGGAL - iPad / Safari / tablet
+       Menjaga teks tanggal dan ikon kalender tetap di dalam
+       kotak, tanpa mengubah nilai tanggal ISO di database.
+       ===================================================== */
+    .row-2 {
+      align-items: start !important;
+    }
+
+    .row-2 > .form-group {
+      min-width: 0 !important;
+      width: 100% !important;
+    }
+
+    input[type="date"] {
+      display: block !important;
+      box-sizing: border-box !important;
+      width: 100% !important;
+      min-width: 0 !important;
+      max-width: 100% !important;
+      height: 46px !important;
+      min-height: 46px !important;
+      padding: 8px 10px !important;
+      font-size: 14px !important;
+      line-height: 1.25 !important;
+      white-space: nowrap !important;
+      overflow: hidden !important;
+    }
+
+    input[type="date"]::-webkit-date-and-time-value {
+      width: 100% !important;
+      min-width: 0 !important;
+      text-align: left !important;
+      white-space: nowrap !important;
+    }
+
+    input[type="date"]::-webkit-calendar-picker-indicator {
+      flex: 0 0 auto !important;
+      margin: 0 0 0 6px !important;
+      padding: 0 !important;
+    }
+
+    @media (min-width: 768px) and (max-width: 900px) {
+      .row-2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 10px !important;
+      }
+
+      .row-2 > .form-group {
+        min-width: 0 !important;
+      }
+
+      input[type="date"] {
+        font-size: 13px !important;
+        padding-left: 8px !important;
+        padding-right: 8px !important;
+      }
+    }
+
+</style>
 </head>
 <body>
 
@@ -1170,7 +1426,7 @@
         lama: r.lama, tujuan: r.tujuan, maksud: r.maksud
       }));
 
-      setStatusSupabase('connected', 'POPADO');
+      setStatusSupabase('connected', 'POPADO-CLOUD');
       renderMasuk();
       renderKeluar();
       renderSPT();
